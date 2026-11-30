@@ -2,8 +2,8 @@
 
 #include <utility>
 
-Scene::Scene(std::shared_ptr<TimeModule> timeModule, std::shared_ptr<InputModule> inputModule)
-	: time(std::move(timeModule)), input(std::move(inputModule))
+Scene::Scene(std::weak_ptr<CameraManager> cameraManager, std::shared_ptr<TimeModule> timeModule, std::shared_ptr<InputModule> inputModule)
+	: camera(std::move(cameraManager)), time(std::move(timeModule)), input(std::move(inputModule))
 {}
 
 std::vector<std::shared_ptr<Object>>& Scene::GetObjects()

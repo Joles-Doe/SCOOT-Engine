@@ -8,11 +8,11 @@ Core::Core()
 
 	eventManager = std::make_unique<EventManager>();
 
-	renderManager = std::make_unique<RenderManager>(sdlWindow);
+	cameraManager = std::make_shared<CameraManager>();
 
-	sceneManager = std::make_unique<SceneManager>(timeManager->GetTimeModule(), eventManager->GetInputModule());
+	renderManager = std::make_unique<RenderManager>(sdlWindow, std::weak_ptr<CameraManager>{cameraManager});
 
-	// Init Camera Manager
+	sceneManager = std::make_unique<SceneManager>(std::weak_ptr<CameraManager>{cameraManager}, timeManager->GetTimeModule(), eventManager->GetInputModule());
 
 	// HUD Manager
 	

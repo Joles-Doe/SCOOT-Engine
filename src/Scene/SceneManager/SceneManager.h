@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "Managers/Camera/CameraManager.h"
 #include "Managers/Time/TimeModule.h"
 #include "Managers/Event/InputModule.h"
 
@@ -20,8 +21,7 @@ using SceneFactory = std::function<std::unique_ptr<Scene>()>;
 class SceneManager
 {
 public:
-	SceneManager(std::shared_ptr<TimeModule> timeModule,
-		std::shared_ptr<InputModule> inputModule);
+	SceneManager(std::weak_ptr<CameraManager> cameraManager, std::shared_ptr<TimeModule> timeModule, std::shared_ptr<InputModule> inputModule);
 
 	void Load(SceneID id);
 

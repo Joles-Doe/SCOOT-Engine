@@ -6,6 +6,14 @@
 
 void TestScene::Start()
 {
+	auto cam = std::make_shared<Object>();
+	cam->AddComponent<Transform>();
+	cam->AddComponent<Camera>();
+	objectList.push_back(cam);
+
+	cam->TryGetComponent<Transform>()->position.z += 10.0f;
+	camera.lock()->ActiveCamera(cam->TryGetComponent<Camera>());
+
 	auto curuthers = std::make_shared<TestObject>();
 	curuthers->AddComponent<Transform>();
 	curuthers->AddComponent<Renderer>("curuthers", "curuthers");

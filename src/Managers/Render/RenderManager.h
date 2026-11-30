@@ -12,6 +12,7 @@
 #include <cmath>
 
 #include "Window/Window.h"
+#include "Managers/Camera/CameraManager.h"
 #include "Managers/Render/ResourceStore/ResourceTypes.h"
 #include "Managers/Render/Shader/Shader.h"
 
@@ -30,12 +31,13 @@ struct LightData
 class RenderManager
 {
 public:
-	RenderManager(std::weak_ptr<Window> window);
+	RenderManager(std::weak_ptr<Window> window, std::weak_ptr<CameraManager> camera);
 	~RenderManager();
 
 	void DrawObjects(const std::vector<std::shared_ptr<Object>>& objects);
 private:
 	std::weak_ptr<Window> engineWindow;
+	std::weak_ptr<CameraManager> cameraManager;
 	std::pair<int, int> windowSize;
 
 	std::shared_ptr<ShaderStore> CompileShaders();

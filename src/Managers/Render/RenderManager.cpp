@@ -1,8 +1,9 @@
 #include "RenderManager.h"
 
-RenderManager::RenderManager(std::weak_ptr<Window> window)
+RenderManager::RenderManager(std::weak_ptr<Window> window, std::weak_ptr<CameraManager> camera)
 {
 	engineWindow = window;
+	cameraManager = camera;
 
 	shaderStore = CompileShaders();
 
@@ -64,10 +65,26 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 		}
 	}
 
-	// Upload Camera related uniforms
-	glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, -10.0f);
-	/// NOTE - Since I don't have a camera object yet I'm manually defining the position. When making a camera object, fix this
-	uniformStore->Set("uCameraPosition", glm::vec3(0.0f, 0.0f, 10.0f));
+	// Camera related transforms
+	glm::vec3 cameraPosition{ 0.0f };
+	glm::mat4 view{ 1.0f };
+	if (std::shared_ptr<Object> cameraObject = cameraManager.lock()->ActiveCamera().lock())
+	{
+		if (const Transform* transform = cameraObject->TryGetComponent<Transform>())
+		{
+			cameraPosition = transform->position;
+
+			glm::mat4 cameraWorld = glm::translate(glm::mat4(1.0f), transform->position);
+
+			cameraWorld = glm::rotate(cameraWorld, glm::radians(transform->rotation.x), { 1, 0, 0 });
+			cameraWorld = glm::rotate(cameraWorld, glm::radians(transform->rotation.y), { 0, 1, 0 });
+			cameraWorld = glm::rotate(cameraWorld, glm::radians(transform->rotation.z), { 0, 0, 1 });
+
+			view = glm::inverse(cameraWorld);
+		}
+	}
+	uniformStore->Set("uCameraPosition", cameraPosition);
+	uniformStore->Set("uView", view);
 
 	std::vector<LightData> lights;
 	lights.reserve(objects.size());
@@ -115,9 +132,6 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 			transformModel = glm::rotate(transformModel, glm::radians(objectTransform.rotation.z), glm::vec3(0, 0, 1));
 			transformModel = glm::scale(transformModel, objectTransform.scale);
 			uniformStore->Set("uModel", transformModel);
-
-			glm::mat4 view = glm::translate(glm::mat4(1.0f), cameraPosition);
-			uniformStore->Set("uView", view);
 
 			/// DEFAULT SHADER
 			Shader* shader = shaderStore->Get<Shader>("defaultLight");
@@ -175,6 +189,8 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 			glUseProgram(0);
 		}
 	}
+
+	engineWindow.lock()->SwapWindow();
 }
 
 

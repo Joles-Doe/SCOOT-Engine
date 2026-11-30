@@ -2,12 +2,13 @@
 
 #include <utility>
 
-SceneManager::SceneManager(std::shared_ptr<TimeModule> timeModule,
+SceneManager::SceneManager(std::weak_ptr<CameraManager> cameraManager, 
+	std::shared_ptr<TimeModule> timeModule,
 	std::shared_ptr<InputModule> inputModule)
 {
 	// Register all of the scenes
-	Register(SceneID::DEFAULT, [timeModule, inputModule] {
-		return std::make_unique<TestScene>(timeModule, inputModule);
+	Register(SceneID::DEFAULT, [cameraManager, timeModule, inputModule] {
+		return std::make_unique<TestScene>(cameraManager, timeModule, inputModule);
 		});
 
 	Load(SceneID::DEFAULT);

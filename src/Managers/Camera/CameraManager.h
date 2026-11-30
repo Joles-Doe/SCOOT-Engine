@@ -1,8 +1,18 @@
 #pragma once
 
-class CameraManager
-{
+#include "Object/Object.h"
+#include <memory>
 
+#include "Object/Components/Camera/Camera.h"
+
+class CameraManager : public std::enable_shared_from_this<CameraManager>
+{
+public:
+    std::weak_ptr<Object> ActiveCamera();
+    void ActiveCamera(Camera* cam);
+
+private:
+    Camera* activeCamera;
 };
 
 /*

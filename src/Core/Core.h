@@ -9,6 +9,7 @@
 #include "Managers/Event/InputModule.h"
 #include "Managers/Render/RenderManager.h"
 #include "Scene/SceneManager/SceneManager.h"
+#include "Managers/Camera/CameraManager.h"
 
 class Core
 {
@@ -27,4 +28,5 @@ private:
 	std::unique_ptr<EventManager> eventManager;
 	std::unique_ptr<RenderManager> renderManager;
 	std::unique_ptr<SceneManager> sceneManager;
+	std::shared_ptr<CameraManager> cameraManager;
 };
