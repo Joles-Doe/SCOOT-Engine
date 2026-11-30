@@ -161,15 +161,16 @@ add_executable(SCOOT-Engine
  
  "src/Managers/Time/TimeManager.h" 
  "src/Managers/Time/TimeManager.cpp"
-
  "src/Managers/Time/TimeModule.h" 
  "src/Managers/Time/TimeModule.cpp"
 
  "src/Managers/Event/EventManager.h"
  "src/Managers/Event/EventManager.cpp"
-
  "src/Managers/Event/InputModule.h"
  "src/Managers/Event/InputModule.cpp"
+
+ "src/Managers/Camera/CameraManager.h"
+ "src/Managers/Camera/CameraManager.cpp"
 
  "src/Managers/Render/RenderManager.h"
  "src/Managers/Render/RenderManager.cpp"
@@ -210,6 +211,8 @@ add_executable(SCOOT-Engine
  "src/Object/Components/Input/Input.h"
 
  "src/Object/Components/Light/Light.h"
+
+ "src/Object/Components/Camera/Camera.h"
 
 
  "src/Scene/CustomScenes/TestScene/TestScene.h"

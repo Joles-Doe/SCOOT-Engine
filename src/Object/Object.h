@@ -25,6 +25,7 @@ public:
 		auto component = std::make_shared<ComponentModel<T>>(
 			std::forward<Args>(args)...);
 		T& result = component->value;
+		result.parent = weak_from_this();
 		components.push_back(std::move(component));
 		return result;
 	}

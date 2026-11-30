@@ -3,9 +3,10 @@
 #include <memory>
 #include <utility>
 
+#include "Object/Components/Base/Component.h"
 #include "Managers/Event/InputModule.h"
 
-class Input
+class Input : public Component
 {
 public:
 	explicit Input(std::shared_ptr<InputModule> inputModule)
@@ -30,6 +31,31 @@ public:
 	bool KeyPressed(SDL_Scancode key) const
 	{
 		return inputModule && inputModule->KeyPressed(key);
+	}
+
+	bool MouseDown(Uint8 button) const
+	{
+		return inputModule && inputModule->MouseDown(button);
+	}
+
+	bool MousePressed(Uint8 button) const
+	{
+		return inputModule && inputModule->MousePressed(button);
+	}
+
+	bool MouseReleased(Uint8 button) const
+	{
+		return inputModule && inputModule->MouseReleased(button);
+	}
+
+	glm::ivec2 MousePosition() const
+	{
+		return inputModule ? inputModule->MousePosition() : glm::ivec2{ 0, 0 };
+	}
+
+	glm::ivec2 MouseDelta() const
+	{
+		return inputModule ? inputModule->MouseDelta() : glm::ivec2{ 0, 0 };
 	}
 
 private:

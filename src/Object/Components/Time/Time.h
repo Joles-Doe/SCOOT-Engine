@@ -3,9 +3,10 @@
 #include <memory>
 #include <utility>
 
+#include "Object/Components/Base/Component.h"
 #include "Managers/Time/TimeModule.h"
 
-class Time
+class Time : public Component
 {
 public:
 	explicit Time(std::shared_ptr<TimeModule> timeModule)

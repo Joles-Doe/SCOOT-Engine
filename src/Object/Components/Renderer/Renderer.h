@@ -1,8 +1,9 @@
 #pragma once
 
 #include <string>
+#include "Object/Components/Base/Component.h"
 
-struct Renderer
+struct Renderer : Component
 {
 	Renderer(std::string modelKey, std::string textureKey) : modelName(modelKey), textureName(textureKey) {}
 

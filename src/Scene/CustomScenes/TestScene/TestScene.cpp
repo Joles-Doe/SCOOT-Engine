@@ -14,7 +14,6 @@ void TestScene::Start()
 	objectList.push_back(curuthers);
 	curuthers->Start();
 
-
 	auto curuRenderer = curuthers->TryGetComponent<Renderer>();
 	curuRenderer->baseColor = glm::vec3(1.0f, 0.1f, 0.1f);
 	curuRenderer->specularColor = glm::vec3(1.0f, 0.0f, 1.0f);

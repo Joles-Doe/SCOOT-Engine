@@ -1,6 +1,25 @@
 #pragma once
 
+#include <memory>
 #include <utility>
+
+class Object;
+
+class Component
+{
+	public:
+		virtual ~Component() = default;
+
+		std::weak_ptr<Object> Parent() const
+		{
+			return parent;
+		}
+
+	private:
+		friend class Object;
+
+		std::weak_ptr<Object> parent;
+};
 
 class IComponent
 {
