@@ -220,6 +220,9 @@ add_executable(SCOOT-Engine
 
  "src/Object/CustomObjects/TestObject/TestObject.h"
  "src/Object/CustomObjects/TestObject/TestObject.cpp"
+
+ "src/Object/CustomObjects/FreeLookCamera/FreeLookCamera.h"
+ "src/Object/CustomObjects/FreeLookCamera/FreeLookCamera.cpp"
 )
 
 target_include_directories(SCOOT-Engine PRIVATE

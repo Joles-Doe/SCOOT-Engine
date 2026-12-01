@@ -76,8 +76,8 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 
 			glm::mat4 cameraWorld = glm::translate(glm::mat4(1.0f), transform->position);
 
-			cameraWorld = glm::rotate(cameraWorld, glm::radians(transform->rotation.x), { 1, 0, 0 });
 			cameraWorld = glm::rotate(cameraWorld, glm::radians(transform->rotation.y), { 0, 1, 0 });
+			cameraWorld = glm::rotate(cameraWorld, glm::radians(transform->rotation.x), { 1, 0, 0 });
 			cameraWorld = glm::rotate(cameraWorld, glm::radians(transform->rotation.z), { 0, 0, 1 });
 
 			view = glm::inverse(cameraWorld);
@@ -185,7 +185,6 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 			glBindVertexArray(0);
 			glBindTexture(GL_TEXTURE_2D, 0);
 
-			engineWindow.lock()->SwapWindow();
 			glUseProgram(0);
 		}
 	}
