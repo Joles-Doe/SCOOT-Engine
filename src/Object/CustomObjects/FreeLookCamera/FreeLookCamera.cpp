@@ -15,8 +15,6 @@ void FreeLookCamera::Start()
 
 void FreeLookCamera::Update()
 {
-	if (!transformComponent || !inputComponent || !timeComponent) return;
-
 	const bool shouldLook = inputComponent->MouseDown(SDL_BUTTON_RIGHT);
 	if (shouldLook != mouseLookActive)
 	{

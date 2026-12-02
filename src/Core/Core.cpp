@@ -2,7 +2,7 @@
 
 Core::Core()
 {
-	sdlWindow = std::make_shared<Window>(960, 540, "SCOOT-Engine");
+	sdlWindow = std::make_shared<Window>(1920, 1080, "SCOOT-Engine");
 
 	timeManager = std::make_unique<TimeManager>();
 
@@ -12,7 +12,7 @@ Core::Core()
 
 	renderManager = std::make_unique<RenderManager>(sdlWindow, std::weak_ptr<CameraManager>{cameraManager});
 
-	sceneManager = std::make_unique<SceneManager>(std::weak_ptr<CameraManager>{cameraManager}, timeManager->GetTimeModule(), eventManager->GetInputModule());
+	sceneManager = std::make_shared<SceneManager>(std::weak_ptr<CameraManager>{cameraManager}, timeManager->GetTimeModule(), eventManager->GetInputModule());
 
 	// HUD Manager
 	
@@ -46,8 +46,21 @@ void Core::Update()
 
 	sceneManager->UpdateObjects();
 
+
+
 	//rendering
 	renderManager->DrawObjects(sceneManager->GetObjects());
+
+	ImGui_ImplOpenGL3_NewFrame();
+	ImGui_ImplSDL2_NewFrame();
+	ImGui::NewFrame();
+
+	DrawObjectEditor(std::weak_ptr<SceneManager>{sceneManager});
+
+	ImGui::Render();
+	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+	sdlWindow->SwapWindow();
 
 	// Going for an uncapped frame rate for the time being - subject to change
 	//timeManager->PostframeUpdate();

@@ -3,6 +3,7 @@
 #include <SDL.h>
 #include <cstring>
 #include <memory>
+#include <imgui_impl_sdl2.h>
 
 #include "InputModule.h"
 

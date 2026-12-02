@@ -11,6 +11,8 @@
 #include "Scene/SceneManager/SceneManager.h"
 #include "Managers/Camera/CameraManager.h"
 
+#include "Editor/ObjectEditor.h"
+
 class Core
 {
 public:
@@ -27,6 +29,6 @@ private:
 	std::unique_ptr<TimeManager> timeManager;
 	std::unique_ptr<EventManager> eventManager;
 	std::unique_ptr<RenderManager> renderManager;
-	std::unique_ptr<SceneManager> sceneManager;
+	std::shared_ptr<SceneManager> sceneManager;
 	std::shared_ptr<CameraManager> cameraManager;
 };

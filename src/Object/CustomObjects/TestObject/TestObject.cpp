@@ -12,5 +12,8 @@ void TestObject::Update()
 
 	if (rotation >= 360) rotation = 0;
 
-	TryGetComponent<Transform>()->rotation.y = rotation;
+	if (Transform* transform = TryGetComponent<Transform>())
+	{
+		transform->rotation.y = rotation;
+	}
 }

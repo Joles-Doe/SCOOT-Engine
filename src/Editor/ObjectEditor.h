@@ -1,0 +1,16 @@
+#pragma once
+
+#include <imgui.h>
+#include <memory>
+#include <string>
+
+#include "Scene/SceneManager/SceneManager.h"
+#include "Object/Object.h"
+#include "Object/Components/Transform/Transform.h"
+#include "Object/Components/Renderer/Renderer.h"
+#include "Object/Components/Light/Light.h"
+#include "Object/Components/Camera/Camera.h"
+
+class SceneManager;
+
+void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager);

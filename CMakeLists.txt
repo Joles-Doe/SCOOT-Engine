@@ -195,6 +195,9 @@ add_executable(SCOOT-Engine
  "src/Scene/BaseScene/Scene.h"
  "src/Scene/BaseScene/Scene.cpp"
 
+ "src/Editor/ObjectEditor.h"
+ "src/Editor/ObjectEditor.cpp"
+
  "src/Object/Object.h"
  "src/Object/Object.cpp"
 

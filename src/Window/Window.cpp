@@ -52,10 +52,26 @@ Window::Window(int windowWidth, int windowHeight, const char* windowName)
     {
         throw std::runtime_error("GLEW init failed");
     }
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+
+    ImGuiIO& io = ImGui::GetIO();
+    
+    //io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Keyboard Navigation
+
+    ImGui::StyleColorsDark();
+
+    ImGui_ImplSDL2_InitForOpenGL(window, glContext);
+    ImGui_ImplOpenGL3_Init("#version 450");
 }
 
 Window::~Window()
 {
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplSDL2_Shutdown();
+    ImGui::DestroyContext();
+
 	if (glContext != nullptr) SDL_GL_DeleteContext(glContext);
 	if (window != nullptr) SDL_DestroyWindow(window);
     SDL_Quit();

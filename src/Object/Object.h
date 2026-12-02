@@ -31,6 +31,21 @@ public:
 	}
 
 	template <typename T>
+	bool RemoveComponent()
+	{
+		for (auto it = components.begin(); it != components.end(); ++it)
+		{
+			if (dynamic_cast<ComponentModel<T>*>(it->get()))
+			{
+				components.erase(it);
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	template <typename T>
 	T* TryGetComponent()
 	{
 		for (const auto& component : components)

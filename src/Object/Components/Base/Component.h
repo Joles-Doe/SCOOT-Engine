@@ -8,6 +8,8 @@ class Object;
 class Component
 {
 	public:
+		bool isActive{ true };
+
 		virtual ~Component() = default;
 
 		std::weak_ptr<Object> Parent() const

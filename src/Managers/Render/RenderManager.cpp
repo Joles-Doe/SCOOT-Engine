@@ -70,7 +70,9 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 	glm::mat4 view{ 1.0f };
 	if (std::shared_ptr<Object> cameraObject = cameraManager.lock()->ActiveCamera().lock())
 	{
-		if (const Transform* transform = cameraObject->TryGetComponent<Transform>())
+		const Camera* camera = cameraObject->TryGetComponent<Camera>();
+		const Transform* transform = cameraObject->TryGetComponent<Transform>();
+		if (camera && transform)
 		{
 			cameraPosition = transform->position;
 
@@ -94,7 +96,7 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 		
 		auto* light = obj->TryGetComponent<Light>();
 		auto* transform = obj->TryGetComponent<Transform>();
-		if (!light || !transform) continue;
+		if (!light || !light->isActive || !transform) continue;
 
 		lights.push_back({ *light, *transform });
 
@@ -102,9 +104,12 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 
 	for (const auto& obj : objects)
 	{
-		if (!obj || !obj->TryGetComponent<Renderer>()) continue;
+		if (!obj) continue;
+		auto* renderer = obj->TryGetComponent<Renderer>();
+		auto* transform = obj->TryGetComponent<Transform>();
+		if (!renderer || !renderer->isActive || !transform) continue;
 		{
-			Renderer objectRenderComponent = *obj->TryGetComponent<Renderer>();
+			Renderer objectRenderComponent = *renderer;
 
 			auto model = modelStore->Get<Model>(objectRenderComponent.modelName);
 			if (!model)
@@ -123,7 +128,7 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 			texture->Bind();
 			
 			// set generic uniforms (position, scale, rotation, texture etc)
-			Transform objectTransform = *obj->TryGetComponent<Transform>();
+			Transform objectTransform = *transform;
 
 			glm::mat4 transformModel = glm::mat4(1.0f);
 			transformModel = glm::translate(transformModel, objectTransform.position);
@@ -133,27 +138,31 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 			transformModel = glm::scale(transformModel, objectTransform.scale);
 			uniformStore->Set("uModel", transformModel);
 
-			/// DEFAULT SHADER
-			Shader* shader = shaderStore->Get<Shader>("defaultLight");
+			Shader* shader;
+			if (renderer->affectedByLighting) shader = shaderStore->Get<Shader>("defaultLight");
+			else shader = shaderStore->Get<Shader>("default");
 
 			// activate shader 
 			glUseProgram(shader->ID());
 			
-			// get lights that affect object
-			const std::vector<const LightData*> affectingLights = GetLightsForObject(lights, objectTransform.position);
-
-			// upload light specific information directly to shader - keeping this in uniform store is memory heavy
-			const int lightCount = static_cast<int>(affectingLights.size());
-			shader->SetUniform("uLightCount", lightCount);
-			for (int i = 0; i < lightCount; ++i)
+			if (renderer->affectedByLighting)
 			{
-				const LightData& data = *affectingLights[i];
-				const std::string prefix = "uLights[" + std::to_string(i) + "].";
+				// get lights that affect object
+				const std::vector<const LightData*> affectingLights = GetLightsForObject(lights, objectTransform.position);
 
-				shader->SetUniform(prefix + "position", data.transform.position);
-				shader->SetUniform(prefix + "color", data.light.color);
-				shader->SetUniform(prefix + "intensity", data.light.intensity);
-				shader->SetUniform(prefix + "range", data.light.range);
+				// upload light specific information directly to shader - keeping this in uniform store is memory heavy
+				const int lightCount = static_cast<int>(affectingLights.size());
+				shader->SetUniform("uLightCount", lightCount);
+				for (int i = 0; i < lightCount; ++i)
+				{
+					const LightData& data = *affectingLights[i];
+					const std::string prefix = "uLights[" + std::to_string(i) + "].";
+
+					shader->SetUniform(prefix + "position", data.transform.position);
+					shader->SetUniform(prefix + "color", data.light.color);
+					shader->SetUniform(prefix + "intensity", data.light.intensity);
+					shader->SetUniform(prefix + "range", data.light.range);
+				}
 			}
 
 			// upload renderer specific information to uniform store
@@ -178,6 +187,11 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 				}, *value);
 			}
 
+			if (!renderer->useFaceCulling)
+			{
+				glDisable(GL_CULL_FACE);
+			}
+
 			// Draw shape
 			glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(model->GetIndexCount()), GL_UNSIGNED_INT, nullptr);
 
@@ -185,11 +199,14 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 			glBindVertexArray(0);
 			glBindTexture(GL_TEXTURE_2D, 0);
 
+			if (!renderer->useFaceCulling)
+			{
+				glEnable(GL_CULL_FACE);
+			}
+
 			glUseProgram(0);
 		}
 	}
-
-	engineWindow.lock()->SwapWindow();
 }
 
 
