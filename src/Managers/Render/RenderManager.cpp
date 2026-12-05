@@ -106,7 +106,7 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 			if (renderer->affectedByLighting)
 			{
 				// Get lights that affect object
-				const std::vector<const LightData*> affectingLights = GetLightsForObject(lights, transform->position);
+				const std::vector<const LightData*> affectingLights = GetLightsForObject(lights, transform->position, transform->scale);
 
 				constexpr int FirstShadowTextureUnit = 1; // unit 0 is uTexture
 
@@ -151,13 +151,13 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 					const bool hasShadowMap = (map != nullptr);
 					shader->SetUniform(prefix + "hasShadowMap", hasShadowMap ? 1 : 0);
 
+					const std::string index = "[" + std::to_string(i) + "]";
+					shader->SetUniform("uLightHasShadow" + index, hasShadowMap ? 1 : 0);
+
 					if (!hasShadowMap) continue;
 
 					const int textureUnit = FirstShadowTextureUnit + i;
 					glActiveTexture(GL_TEXTURE0 + textureUnit);
-
-					const std::string index = "[" + std::to_string(i) + "]";
-					shader->SetUniform("uLightHasShadow" + index, hasShadowMap ? 1 : 0);
 
 					if (map->Type() == ShadowMapType::PointCube)
 					{
@@ -268,10 +268,16 @@ std::shared_ptr<ShaderStore> RenderManager::CompileShaders()
 	return store;
 }
 
-std::vector<const LightData*> RenderManager::GetLightsForObject(const std::vector<LightData>& lights, const glm::vec3& objectPosition) const
+std::vector<const LightData*> RenderManager::GetLightsForObject(const std::vector<LightData>& lights, const glm::vec3& objectPosition, const glm::vec3& objectScale) const
 {
 	std::vector<std::pair<float, const LightData*>> rankedLights;
 	rankedLights.reserve(lights.size());
+
+	const float objectRadius = std::max({
+		std::abs(objectScale.x),
+		std::abs(objectScale.y),
+		std::abs(objectScale.z)
+		}); // Assumes local-space model radius is 1
 
 	for (const LightData& lightData : lights)
 	{
@@ -280,13 +286,13 @@ std::vector<const LightData*> RenderManager::GetLightsForObject(const std::vecto
 		if (lightData.light.type != LightType::Directional)
 		{
 			const glm::vec3 offset = lightData.transform.position - objectPosition;
-			const float distanceSquared = glm::dot(offset, offset);
-			const float rangeSquared = lightData.light.range * lightData.light.range;
+			const float centerDistance = glm::length(offset);
 
-			if (distanceSquared > rangeSquared) continue;
+			const float surfaceDistance = std::max(0.0f, centerDistance - objectRadius);
 
-			const float distance = std::sqrt(distanceSquared);
-			score /= 1.0f + distance;
+			if (surfaceDistance > lightData.light.range) continue;
+
+			score /= 1.0f + surfaceDistance;
 		}
 
 		rankedLights.emplace_back(score, &lightData);
@@ -318,19 +324,21 @@ glm::mat4 RenderManager::MakeDirectionalLightMatrix(const glm::vec3& cameraPos, 
 {
 	float radius = 30.0f; // world units around the camera
 
-	glm::mat4 lightView = glm::lookAt(
-		cameraPos - light.direction * 50.0f, // place the light camera against the rays
-		cameraPos,
-		glm::vec3(0, 1, 0)
-	);
+	const glm::vec3 up =
+		std::abs(glm::dot(light.direction, {0, 1, 0})) > 0.99f
+		? glm::vec3{ 0, 0, 1 } : glm::vec3{0, 1, 0};
 
-	glm::mat4 lightProjection = glm::ortho(
+	const glm::vec3 eye = cameraPos - light.direction * 50.0f;
+
+	const glm::mat4 view = glm::lookAt(eye, cameraPos, up);
+
+	glm::mat4 projection = glm::ortho(
 		-radius, radius,
 		-radius, radius,
 		0.1f, 100.0f
 	);
 
-	return lightProjection * lightView;
+	return projection * view;
 }
 
 glm::mat4 RenderManager::MakeSpotLightMatrix(const LightData& light) const
@@ -339,13 +347,16 @@ glm::mat4 RenderManager::MakeSpotLightMatrix(const LightData& light) const
 	const float farPlane = light.light.range;
 	const float fov = glm::radians(light.light.outerAngle * 2.0f);
 
-	const glm::mat4 projection = glm::perspective(fov, 1.0f, nearPlane, farPlane);
+	const glm::vec3 up = std::abs(glm::dot(light.direction, {0, 1, 0})) > 0.99f
+		? glm::vec3{ 0, 0, 1 } : glm::vec3{0, 1, 0};
 
 	const glm::mat4 view = glm::lookAt(
 		light.transform.position,
 		light.transform.position + light.direction,
-		glm::vec3(0, 1, 0)
+		up
 	);
+
+	const glm::mat4 projection = glm::perspective(fov, 1.0f, nearPlane, farPlane);
 
 	return projection * view;
 }
@@ -510,40 +521,19 @@ void RenderManager::RenderShadowMaps(const std::vector<std::shared_ptr<Object>>&
 		}
 		else
 		{
-			glm::mat4 projection;
-			glm::mat4 view;
+			glm::mat4 lightMatrix;
 
 			if (map->Type() == ShadowMapType::Directional2D)
 			{
-				// Orthographic coverage around the active camera.
-				constexpr float radius = 30.0f;
-				const glm::vec3 target = cameraPosition;
-
-				projection = glm::ortho(
-					-radius, radius, -radius, radius, 0.1f, 100.0f
-				);
-				view = glm::lookAt(
-					target - light.direction * 50.0f,
-					target,
-					glm::vec3(0, 1, 0)
-				);
+				lightMatrix = MakeDirectionalLightMatrix(cameraPosition, light);
 			}
 			else // Spot2D
 			{
-				const float fov = glm::radians(light.light.outerAngle * 2.0f);
-
-				projection = glm::perspective(
-					fov, 1.0f, 0.1f, light.light.range
-				);
-				view = glm::lookAt(
-					light.transform.position,
-					light.transform.position + light.direction,
-					glm::vec3(0, 1, 0)
-				);
+				lightMatrix = MakeSpotLightMatrix(light);
 			}
 
 			glClear(GL_DEPTH_BUFFER_BIT);
-			depthShader->SetUniform("uLightSpaceMatrix", projection * view);
+			depthShader->SetUniform("uLightSpaceMatrix", lightMatrix);
 			depthShader->SetUniform("uPointDepth", 0);
 
 			DrawDepthCasters(objects, *depthShader);

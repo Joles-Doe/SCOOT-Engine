@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <memory>
 #include <string>
+#include <algorithm>
 
 #include "Scene/SceneManager/SceneManager.h"
 #include "Object/Object.h"

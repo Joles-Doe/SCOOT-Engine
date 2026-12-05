@@ -45,7 +45,7 @@ private:
 
 	std::shared_ptr<ShaderStore> CompileShaders();
 
-	std::vector<const LightData*> GetLightsForObject(const std::vector<LightData>& lights, const glm::vec3& objectPosition) const;
+	std::vector<const LightData*> GetLightsForObject(const std::vector<LightData>& lights, const glm::vec3& objectPosition, const glm::vec3& objectScale) const;
 
 	std::shared_ptr<UniformStore> uniformStore;
 	std::shared_ptr<ShaderStore> shaderStore;

@@ -92,8 +92,17 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager)
                 ImGui::ColorEdit3("Color", &light->color.x);
                 ImGui::DragFloat("Intensity", &light->intensity, 0.1f);
                 ImGui::DragFloat("Range", &light->range, 0.1f);
+
+                // Spotlights need to be clamped since they use half angles
                 ImGui::DragFloat("Inner angle", &light->innerAngle, 0.1f);
                 ImGui::DragFloat("Outer angle", &light->outerAngle, 0.1f);
+                light->innerAngle = std::clamp(light->innerAngle, 0.0f, 89.0f);
+                light->outerAngle = std::clamp(
+                    light->outerAngle,
+                    light->innerAngle + 0.1f,
+                    89.9f
+                );
+
                 ImGui::DragFloat3("Direction offset", &light->directionOffset.x, 0.1f);
 
             }

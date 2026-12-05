@@ -26,6 +26,16 @@ void TestScene::Start()
 	box->TryGetComponent<Renderer>()->useFaceCulling = false;
 	box->TryGetComponent<Renderer>()->affectedByLighting = false;
 
+	auto baseplate = std::make_shared<Object>();
+	baseplate->AddComponent<Transform>();
+	baseplate->AddComponent<Renderer>("cube", "default");
+	objectList.push_back(baseplate);
+	baseplate->Start();
+
+	baseplate->TryGetComponent<Transform>()->position.y = -3.230f;
+	baseplate->TryGetComponent<Transform>()->scale = { 50.0f, 1.0f, 50.0f };
+
+
 	auto curuthers = std::make_shared<TestObject>();
 	curuthers->AddComponent<Transform>();
 	curuthers->AddComponent<Renderer>("curuthers", "curuthers");
