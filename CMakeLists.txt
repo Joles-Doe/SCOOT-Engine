@@ -187,6 +187,10 @@ add_executable(SCOOT-Engine
  "src/Managers/Render/Texture/Texture.h"
  "src/Managers/Render/Texture/Texture.cpp"
 
+ "src/Managers/Render/ShadowMap/ShadowMap.h"
+ "src/Managers/Render/ShadowMap/ShadowMap.cpp"
+ "src/Managers/Render/ShadowMap/ShadowMapHelper.h"
+
  "src/Scene/SceneManager/SceneManager.h"
  "src/Scene/SceneManager/SceneManager.cpp"
 

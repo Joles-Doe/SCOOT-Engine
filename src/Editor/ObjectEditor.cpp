@@ -47,13 +47,9 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager)
         if (Transform* transform = object.TryGetComponent<Transform>())
         {
             ImGui::SeparatorText("Transform");
-            ImGui::Checkbox("Active##Transform", &transform->isActive);
-            if (transform->isActive)
-            {
-                ImGui::DragFloat3("Position", &transform->position.x, 0.1f);
-                ImGui::DragFloat3("Rotation", &transform->rotation.x, 1.0f);
-                ImGui::DragFloat3("Scale", &transform->scale.x, 0.01f);
-            }
+            ImGui::DragFloat3("Position", &transform->position.x, 0.1f);
+            ImGui::DragFloat3("Rotation", &transform->rotation.x, 1.0f);
+            ImGui::DragFloat3("Scale", &transform->scale.x, 0.01f);
         }
 
         if (Renderer* renderer = object.TryGetComponent<Renderer>())
@@ -79,9 +75,27 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager)
             ImGui::Checkbox("Active##Light", &light->isActive);
             if (light->isActive)
             {
+                const char* lightTypes[] = 
+                {
+                    "Point",
+                    "Directional",
+                    "Spot"
+                };
+
+                int selectedType = static_cast<int>(light->type);
+
+                if (ImGui::Combo("Light type", &selectedType, lightTypes, IM_ARRAYSIZE(lightTypes)))
+                {
+                    light->type = static_cast<LightType>(selectedType);
+                }
+
                 ImGui::ColorEdit3("Color", &light->color.x);
                 ImGui::DragFloat("Intensity", &light->intensity, 0.1f);
                 ImGui::DragFloat("Range", &light->range, 0.1f);
+                ImGui::DragFloat("Inner angle", &light->innerAngle, 0.1f);
+                ImGui::DragFloat("Outer angle", &light->outerAngle, 0.1f);
+                ImGui::DragFloat3("Direction offset", &light->directionOffset.x, 0.1f);
+
             }
 
             if (ImGui::Button("Remove Light")) object.RemoveComponent<Light>();

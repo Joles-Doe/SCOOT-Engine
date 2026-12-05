@@ -67,6 +67,18 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	glGetProgramiv(id, GL_LINK_STATUS, &success);
 	if (!success)
 	{
+		GLint logLength = 0;
+		glGetProgramiv(id, GL_INFO_LOG_LENGTH, &logLength);
+
+		std::vector<GLchar> log(logLength);
+		glGetProgramInfoLog(
+			id,
+			logLength,
+			nullptr,
+			log.data()
+		);
+
+		std::cerr << "Shader link error:\n" << log.data() << '\n';
 		throw std::runtime_error("Shader link error");
 	}
 

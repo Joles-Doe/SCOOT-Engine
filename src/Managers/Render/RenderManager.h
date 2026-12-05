@@ -15,6 +15,7 @@
 #include "Managers/Camera/CameraManager.h"
 #include "Managers/Render/ResourceStore/ResourceTypes.h"
 #include "Managers/Render/Shader/Shader.h"
+#include "Managers/Render/ShadowMap/ShadowMapHelper.h"
 
 #include "Object/Object.h"
 #include "Object/Components/Base/Component.h"
@@ -26,6 +27,8 @@ struct LightData
 {
 	Light light;
 	Transform transform;
+	glm::vec3 direction;
+	const Object* object;
 };
 
 class RenderManager
@@ -48,6 +51,23 @@ private:
 	std::shared_ptr<ShaderStore> shaderStore;
 	std::shared_ptr<ModelStore> modelStore;
 	std::shared_ptr<TextureStore> textureStore;
+	std::shared_ptr<ShadowMapStore> shadowMapStore;
 
-	static const std::size_t MaxLightsPerObject{ 16 };
+	static const std::size_t MaxLightsPerObject{ 7 };
+
+	static constexpr int ShadowMapSize = 2048;
+	glm::mat4 MakeDirectionalLightMatrix(const glm::vec3& cameraPos, const LightData& light) const;
+	glm::mat4 MakeSpotLightMatrix(const LightData& light) const;
+	glm::mat4 MakeModelMatrix(const Transform& transform);
+
+	void CalculateViewports();
+
+	void SetCameraUniforms(glm::vec3& cameraPosition);
+
+	void CreateLightsVector(std::vector<LightData>& lights, const std::vector<std::shared_ptr<Object>>& objects);
+
+	void CreateShadowMaps(const std::vector<std::shared_ptr<Object>>& objects);
+
+	void RenderShadowMaps(const std::vector<std::shared_ptr<Object>>& objects, const std::vector<LightData>& lights, const glm::vec3& cameraPosition);
+	void DrawDepthCasters(const std::vector<std::shared_ptr<Object>>& objects, Shader& depthShader);
 };

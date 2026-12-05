@@ -5,6 +5,7 @@
 #include "Managers/Render/Shader/Shader.h"
 #include "Managers/Render/Model/Model.h"
 #include "Managers/Render/Texture/Texture.h"
+#include "Managers/Render/ShadowMap/ShadowMap.h"
 
 using UniformStore = ResourceStore<
 	glm::mat4,
@@ -28,5 +29,10 @@ using ModelStore = ResourceStore<
 
 using TextureStore = ResourceStore<
 	Texture,
+	std::monostate
+>;
+
+using ShadowMapStore = ResourceStore<
+	ShadowMap,
 	std::monostate
 >;

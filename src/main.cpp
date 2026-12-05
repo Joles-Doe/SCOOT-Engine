@@ -28,6 +28,7 @@ int main(int argc, char* argv[])
 /// 
 /// Currently needing implementing:
 /// - Directional and Spot lights
+/// - - Done, but Directional lights should be included regardless of distance
 /// 
 /// - Shadow Casting and Shadow map passing
 /// 
