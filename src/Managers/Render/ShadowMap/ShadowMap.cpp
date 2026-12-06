@@ -43,15 +43,18 @@ ShadowMap::ShadowMap(ShadowMapType mapType, int size)
 
     glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-    glTexParameteri(target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
 
     if (isCube)
     {
+        glTexParameteri(target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexParameteri(target, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
     }
     else
     {
+        glTexParameteri(target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+        glTexParameteri(target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+
         const float border[] = { 1.0f, 1.0f, 1.0f, 1.0f };
         glTexParameterfv(target, GL_TEXTURE_BORDER_COLOR, border);
     }
@@ -84,7 +87,7 @@ ShadowMap::ShadowMap(ShadowMapType mapType, int size)
     glReadBuffer(GL_NONE);
 
     // For a cubemap, reattach each face during rendering; the constructor's
-    // initial face attachment just gives the framebuffer a valid attachment.
+    // initial face attachment just gives the framebuffer a valid attachment
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) throw std::runtime_error("Shadow map framebuffer is incomplete");
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);

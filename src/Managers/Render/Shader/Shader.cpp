@@ -41,8 +41,19 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	glGetShaderiv(vertexShaderID, GL_COMPILE_STATUS, &success);
 	if (!success)
 	{
-		std::cout << vertexShaderCode << std::endl;
-		throw std::runtime_error("Vertex Shader compile error");
+		GLint logLength = 0;
+		glGetProgramiv(id, GL_INFO_LOG_LENGTH, &logLength);
+
+		std::vector<GLchar> log(logLength);
+		glGetProgramInfoLog(
+			id,
+			logLength,
+			nullptr,
+			log.data()
+		);
+
+		std::cerr << "Vertex compile error:\n" << log.data() << '\n';
+		throw std::runtime_error("Vertex compile error");
 	}
 
 	GLuint fragmentShaderID = glCreateShader(GL_FRAGMENT_SHADER);
@@ -52,7 +63,19 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	glGetShaderiv(fragmentShaderID, GL_COMPILE_STATUS, &success);
 	if (!success)
 	{
-		throw std::runtime_error("Fragment Shader compile error");
+		GLint logLength = 0;
+		glGetProgramiv(id, GL_INFO_LOG_LENGTH, &logLength);
+
+		std::vector<GLchar> log(logLength);
+		glGetProgramInfoLog(
+			id,
+			logLength,
+			nullptr,
+			log.data()
+		);
+
+		std::cerr << "Fragment compile error:\n" << log.data() << '\n';
+		throw std::runtime_error("Fragment compile error");
 	}
 
 	id = glCreateProgram();

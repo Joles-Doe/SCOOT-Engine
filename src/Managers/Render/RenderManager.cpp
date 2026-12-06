@@ -152,7 +152,6 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 					shader->SetUniform(prefix + "hasShadowMap", hasShadowMap ? 1 : 0);
 
 					const std::string index = "[" + std::to_string(i) + "]";
-					shader->SetUniform("uLightHasShadow" + index, hasShadowMap ? 1 : 0);
 
 					if (!hasShadowMap) continue;
 
@@ -322,43 +321,12 @@ std::vector<const LightData*> RenderManager::GetLightsForObject(const std::vecto
 
 glm::mat4 RenderManager::MakeDirectionalLightMatrix(const glm::vec3& cameraPos, const LightData& light) const
 {
-	float radius = 30.0f; // world units around the camera
-
-	const glm::vec3 up =
-		std::abs(glm::dot(light.direction, {0, 1, 0})) > 0.99f
-		? glm::vec3{ 0, 0, 1 } : glm::vec3{0, 1, 0};
-
-	const glm::vec3 eye = cameraPos - light.direction * 50.0f;
-
-	const glm::mat4 view = glm::lookAt(eye, cameraPos, up);
-
-	glm::mat4 projection = glm::ortho(
-		-radius, radius,
-		-radius, radius,
-		0.1f, 100.0f
-	);
-
-	return projection * view;
+	return glm::mat4();
 }
 
 glm::mat4 RenderManager::MakeSpotLightMatrix(const LightData& light) const
 {
-	const float nearPlane = 0.1f;
-	const float farPlane = light.light.range;
-	const float fov = glm::radians(light.light.outerAngle * 2.0f);
-
-	const glm::vec3 up = std::abs(glm::dot(light.direction, {0, 1, 0})) > 0.99f
-		? glm::vec3{ 0, 0, 1 } : glm::vec3{0, 1, 0};
-
-	const glm::mat4 view = glm::lookAt(
-		light.transform.position,
-		light.transform.position + light.direction,
-		up
-	);
-
-	const glm::mat4 projection = glm::perspective(fov, 1.0f, nearPlane, farPlane);
-
-	return projection * view;
+	return glm::mat4();
 }
 
 glm::mat4 RenderManager::MakeModelMatrix(const Transform& transform)
@@ -428,8 +396,8 @@ void RenderManager::CreateLightsVector(std::vector<LightData>& lights, const std
 		if (!light || !light->isActive || !transform) continue;
 
 		glm::mat4 rotation(1.0f);
-		rotation = glm::rotate(rotation, glm::radians(transform->rotation.y + light->directionOffset.y), { 0, 1, 0 });
 		rotation = glm::rotate(rotation, glm::radians(transform->rotation.x + light->directionOffset.x), { 1, 0, 0 });
+		rotation = glm::rotate(rotation, glm::radians(transform->rotation.y + light->directionOffset.y), { 0, 1, 0 });
 		rotation = glm::rotate(rotation, glm::radians(transform->rotation.z + light->directionOffset.z), { 0, 0, 1 });
 
 		const glm::vec3 localForward{ 0, 0, -1 };
@@ -481,7 +449,7 @@ void RenderManager::RenderShadowMaps(const std::vector<std::shared_ptr<Object>>&
 
 		if (map->Type() == ShadowMapType::PointCube)
 		{
-			// A point light sees the scene in six directions.
+			// A point light sees the scene in six directions
 			constexpr float nearPlane = 0.1f;
 			const float farPlane = light.light.range;
 
@@ -514,8 +482,6 @@ void RenderManager::RenderShadowMaps(const std::vector<std::shared_ptr<Object>>&
 				depthShader->SetUniform("uFarPlane", farPlane);
 				depthShader->SetUniform("uPointDepth", 1);
 
-				// Draw every active Renderer using its model matrix.
-				// See the shared caster loop below.
 				DrawDepthCasters(objects, *depthShader);
 			}
 		}
