@@ -27,11 +27,9 @@ int main(int argc, char* argv[])
 /// 
 /// 
 /// Currently needing implementing:
-/// - Directional and Spot lights
-/// - - Done, but Directional lights should be included regardless of distance
 /// 
 /// - Shadow Casting and Shadow map passing
+/// - - Shadow Mapping is done - casting for point lights complete (still need to do directional and spotlights)
 /// 
-/// - Potentially raycasting? real time lighting? Reflections?
-/// 
-/// - PBR Techniques
+/// - Soft Shadows
+/// - Additional Shadow techniques

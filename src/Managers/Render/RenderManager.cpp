@@ -321,11 +321,25 @@ std::vector<const LightData*> RenderManager::GetLightsForObject(const std::vecto
 
 glm::mat4 RenderManager::MakeDirectionalLightMatrix(const glm::vec3& cameraPos, const LightData& light) const
 {
-	return glm::mat4();
+	constexpr float nearPlane = 0.1f;
+	const float farPlane = light.light.range;
+
+	glm::mat4 view = glm::lookAt(
+		cameraPos - light.direction * 20.0f,
+		cameraPos,
+		glm::vec3(0.0f, 0.1f, 0.0f)
+	)
+
+	glm::mat4 projection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, nearPlane, farPlane);
+
+	return view * projection;
 }
 
 glm::mat4 RenderManager::MakeSpotLightMatrix(const LightData& light) const
 {
+	constexpr float nearPlane = 0.1f;
+	const float farPlane = light.light.range;
+
 	return glm::mat4();
 }
 
