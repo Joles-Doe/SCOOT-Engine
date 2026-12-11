@@ -5,6 +5,8 @@
 #include <string>
 #include <algorithm>
 
+#include "Settings/Global/GlobalLighting/GlobalLighting.h"
+
 #include "Scene/SceneManager/SceneManager.h"
 #include "Object/Object.h"
 #include "Object/Components/Transform/Transform.h"

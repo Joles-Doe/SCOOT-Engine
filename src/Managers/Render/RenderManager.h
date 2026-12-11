@@ -11,6 +11,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Settings/Global/GlobalLighting/GlobalLighting.h"
+
 #include "Window/Window.h"
 #include "Managers/Camera/CameraManager.h"
 #include "Managers/Render/ResourceStore/ResourceTypes.h"

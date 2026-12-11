@@ -4,6 +4,8 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager)
 {
     auto& objects = sceneManager.lock()->GetObjects();
 
+    auto& globalLightSettings = GlobalLight::Get();
+
     static int selectedIndex = -1;
 
     if (ImGui::Begin("Scene"))
@@ -31,6 +33,15 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager)
 
             ImGui::PopID();
         }
+    }
+    ImGui::End();
+
+    if (ImGui::Begin("Global Settings"))
+    {
+        ImGui::SeparatorText("Lighting");
+        ImGui::DragInt("PCF Sample Size", &globalLightSettings.pcfSampleSize, 1.0f, 1, 64);
+        ImGui::DragFloat("Shadow Angular Radius", &globalLightSettings.shadowAngularRadius, 0.0001f, 0.001f); //clamp isn't working here
+        globalLightSettings.shadowAngularRadius = std::clamp(globalLightSettings.shadowAngularRadius, 0.001f, INFINITY);
     }
     ImGui::End();
 
@@ -75,36 +86,10 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager)
             ImGui::Checkbox("Active##Light", &light->isActive);
             if (light->isActive)
             {
-                const char* lightTypes[] = 
-                {
-                    "Point",
-                    "Directional",
-                    "Spot"
-                };
-
-                int selectedType = static_cast<int>(light->type);
-
-                if (ImGui::Combo("Light type", &selectedType, lightTypes, IM_ARRAYSIZE(lightTypes)))
-                {
-                    light->type = static_cast<LightType>(selectedType);
-                }
-
                 ImGui::ColorEdit3("Color", &light->color.x);
                 ImGui::DragFloat("Intensity", &light->intensity, 0.1f);
                 ImGui::DragFloat("Range", &light->range, 0.1f);
-
-                // Spotlights need to be clamped since they use half angles
-                ImGui::DragFloat("Inner angle", &light->innerAngle, 0.1f);
-                ImGui::DragFloat("Outer angle", &light->outerAngle, 0.1f);
-                light->innerAngle = std::clamp(light->innerAngle, 0.0f, 89.0f);
-                light->outerAngle = std::clamp(
-                    light->outerAngle,
-                    light->innerAngle + 0.1f,
-                    89.9f
-                );
-
-                ImGui::DragFloat3("Direction offset", &light->directionOffset.x, 0.1f);
-
+                ImGui::Checkbox("Casts Shadows##Light", &light->castShadows);
             }
 
             if (ImGui::Button("Remove Light")) object.RemoveComponent<Light>();

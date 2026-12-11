@@ -221,6 +221,7 @@ add_executable(SCOOT-Engine
 
  "src/Object/Components/Camera/Camera.h"
 
+ "src/Settings/Global/GlobalLighting/GlobalLighting.h"
 
  "src/Scene/CustomScenes/TestScene/TestScene.h"
  "src/Scene/CustomScenes/TestScene/TestScene.cpp"
