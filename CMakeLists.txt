@@ -226,6 +226,9 @@ add_executable(SCOOT-Engine
  "src/Scene/CustomScenes/TestScene/TestScene.h"
  "src/Scene/CustomScenes/TestScene/TestScene.cpp"
 
+ "src/Scene/CustomScenes/PerformanceTestScene/PerformanceTestScene.h"
+ "src/Scene/CustomScenes/PerformanceTestScene/PerformanceTestScene.cpp"
+
  "src/Object/CustomObjects/TestObject/TestObject.h"
  "src/Object/CustomObjects/TestObject/TestObject.cpp"
 

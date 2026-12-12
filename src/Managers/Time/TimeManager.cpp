@@ -22,14 +22,24 @@ std::shared_ptr<TimeModule> TimeManager::GetTimeModule()
 
 void TimeManager::PreframeUpdate()
 {
-	const Uint64 currentCounter = SDL_GetPerformanceCounter();
+    const Uint64 currentCounter = SDL_GetPerformanceCounter();
 
-	currentDeltaTime = static_cast<double>(currentCounter - previousCounter) / static_cast<double>(performanceFrequency);
-	currentDeltaTime = std::min(currentDeltaTime, maxFrameTime);
+    rawDeltaTime = static_cast<double>(currentCounter - previousCounter) / static_cast<double>(performanceFrequency);
 
-	previousCounter = currentCounter;
+    currentDeltaTime = std::min(rawDeltaTime, maxFrameTime);
 
-	timeModule->SetDeltaTime(currentDeltaTime);
+    fpsElapsed += rawDeltaTime;
+    ++fpsFrameCount;
+
+    if (fpsElapsed >= 1.0)
+    {
+        averageFps = static_cast<float>(fpsFrameCount / fpsElapsed);
+        fpsElapsed = 0;
+        fpsFrameCount = 0;
+    }
+
+    previousCounter = currentCounter;
+    timeModule->SetDeltaTime(currentDeltaTime);
 }
 
 void TimeManager::ProcessAccumulator()

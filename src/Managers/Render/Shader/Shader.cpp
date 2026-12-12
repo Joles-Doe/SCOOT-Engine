@@ -41,18 +41,7 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	glGetShaderiv(vertexShaderID, GL_COMPILE_STATUS, &success);
 	if (!success)
 	{
-		GLint logLength = 0;
-		glGetProgramiv(id, GL_INFO_LOG_LENGTH, &logLength);
-
-		std::vector<GLchar> log(logLength);
-		glGetProgramInfoLog(
-			id,
-			logLength,
-			nullptr,
-			log.data()
-		);
-
-		std::cerr << "Vertex compile error:\n" << log.data() << '\n';
+		PrintShaderLog(vertexShaderID, "Vertex");
 		throw std::runtime_error("Vertex compile error");
 	}
 
@@ -63,18 +52,7 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	glGetShaderiv(fragmentShaderID, GL_COMPILE_STATUS, &success);
 	if (!success)
 	{
-		GLint logLength = 0;
-		glGetProgramiv(id, GL_INFO_LOG_LENGTH, &logLength);
-
-		std::vector<GLchar> log(logLength);
-		glGetProgramInfoLog(
-			id,
-			logLength,
-			nullptr,
-			log.data()
-		);
-
-		std::cerr << "Fragment compile error:\n" << log.data() << '\n';
+		PrintShaderLog(fragmentShaderID, "Fragment");
 		throw std::runtime_error("Fragment compile error");
 	}
 
@@ -223,4 +201,24 @@ void Shader::SetUniform(const std::string& name, int value)
 std::vector<std::string>& Shader::GetUniformList()
 {
 	return uniforms;
+}
+
+void PrintShaderLog(GLuint shader, const char* stage)
+{
+	GLint length = 0;
+	glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &length);
+
+	if (length <= 1)
+	{
+		std::cerr << stage << " shader compilation failed; no info log.\n";
+		return;
+	}
+
+	std::vector<GLchar> log(static_cast<std::size_t>(length));
+	GLsizei written = 0;
+	glGetShaderInfoLog(shader, length, &written, log.data());
+
+	std::cerr << stage << " shader compile error:\n";
+	std::cerr.write(log.data(), written);
+	std::cerr << '\n';
 }

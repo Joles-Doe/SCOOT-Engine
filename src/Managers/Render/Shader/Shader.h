@@ -10,6 +10,8 @@
 #include <sstream>
 #include <utility>
 
+static void PrintShaderLog(GLuint shader, const char* stage);
+
 class Shader
 {
 public:

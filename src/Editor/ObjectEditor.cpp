@@ -1,13 +1,29 @@
 #include "ObjectEditor.h"
 
-void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager)
+const int sampleCounts[] = { 4, 8, 16, 32, 64 };
+const char* sampleLabels[] = { "4", "8", "16", "32", "64" };
+
+auto presetIndex = [&](int currentCount)
+{
+    for (int i = 0; i < IM_ARRAYSIZE(sampleCounts); ++i)
+        if (sampleCounts[i] == currentCount) return i;
+
+    return 2; // default to 16 if the current value isn't a preset
+};
+
+void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager, float avgFps)
 {
     auto& objects = sceneManager.lock()->GetObjects();
 
     auto& globalLightSettings = GlobalLight::Get();
 
-    static int selectedIndex = -1;
+    if (ImGui::Begin("Performance"))
+    {
+        ImGui::Text("FPS: %.1f", avgFps);
+    }
+    ImGui::End();
 
+    static int selectedIndex = -1;
     if (ImGui::Begin("Scene"))
     {
         if (ImGui::Button("Create Object"))
@@ -39,9 +55,29 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager)
     if (ImGui::Begin("Global Settings"))
     {
         ImGui::SeparatorText("Lighting");
-        ImGui::DragInt("PCF Sample Size", &globalLightSettings.pcfSampleSize, 1.0f, 1, 64);
-        ImGui::DragFloat("Shadow Angular Radius", &globalLightSettings.shadowAngularRadius, 0.0001f, 0.001f); //clamp isn't working here
-        globalLightSettings.shadowAngularRadius = std::clamp(globalLightSettings.shadowAngularRadius, 0.001f, INFINITY);
+        ImGui::DragFloat("Shadow Angular Radius", &globalLightSettings.shadowAngularRadius, 0.0001f, 0.001f, INFINITY);
+
+        int filterIndex = presetIndex(globalLightSettings.filterSampleCount);
+        if (ImGui::Combo("Filter samples", &filterIndex,
+            sampleLabels, IM_ARRAYSIZE(sampleLabels)))
+        {
+            globalLightSettings.filterSampleCount = sampleCounts[filterIndex];
+        }
+
+        ImGui::Checkbox("Use PCSS Shadows##Global Settings", &globalLightSettings.useShadowPCSS);
+        if (globalLightSettings.useShadowPCSS)
+        {
+            int blockerIndex = presetIndex(globalLightSettings.blockerSampleCount);
+            if (ImGui::Combo("Blocker samples", &blockerIndex,
+                sampleLabels, IM_ARRAYSIZE(sampleLabels)))
+            {
+                globalLightSettings.blockerSampleCount = sampleCounts[blockerIndex];
+            }
+
+            ImGui::DragFloat("PCSS Max Filter Angle", &globalLightSettings.maxFilterAnglePCSS, 0.001f, 0.0f, INFINITY);
+        }
+        
+        //globalLightSettings.shadowAngularRadius = std::clamp(globalLightSettings.shadowAngularRadius, 0.001f, INFINITY);
     }
     ImGui::End();
 

@@ -15,6 +15,7 @@
 #include "Scene/BaseScene/Scene.h"
 
 #include "Scene/CustomScenes/TestScene/TestScene.h"
+#include "Scene/CustomScenes/PerformanceTestScene/PerformanceTestScene.h"
 
 using SceneFactory = std::function<std::unique_ptr<Scene>()>;
 

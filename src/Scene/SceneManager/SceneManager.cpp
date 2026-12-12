@@ -8,7 +8,7 @@ SceneManager::SceneManager(std::weak_ptr<CameraManager> cameraManager,
 {
 	// Register all of the scenes
 	Register(SceneID::DEFAULT, [cameraManager, timeModule, inputModule] {
-		return std::make_unique<TestScene>(cameraManager, timeModule, inputModule);
+		return std::make_unique<PerformanceTestScene>(cameraManager, timeModule, inputModule);
 		});
 
 	Load(SceneID::DEFAULT);

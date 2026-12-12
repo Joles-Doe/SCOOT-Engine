@@ -18,6 +18,8 @@ public:
 	void SubtractAccumulator();
 
 	bool DoPhysicsUpdate();
+
+	float AverageFPS() const { return averageFps; }
 private:
 	std::shared_ptr<TimeModule> timeModule;
 
@@ -30,4 +32,9 @@ private:
 	double currentDeltaTime{ 0 };
 
 	//todo - maybe implement an alpha for physics? (accumulator / fixedDeltaTimeCap)
+
+	double rawDeltaTime{ 0 };
+	double fpsElapsed{ 0 };
+	unsigned int fpsFrameCount{ 0 };
+	float averageFps{ 0 };
 };

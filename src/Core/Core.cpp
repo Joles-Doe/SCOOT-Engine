@@ -46,17 +46,13 @@ void Core::Update()
 
 	sceneManager->UpdateObjects();
 
-
-
 	//rendering
 	renderManager->DrawObjects(sceneManager->GetObjects());
 
 	ImGui_ImplOpenGL3_NewFrame();
 	ImGui_ImplSDL2_NewFrame();
 	ImGui::NewFrame();
-
-	DrawObjectEditor(std::weak_ptr<SceneManager>{sceneManager});
-
+	DrawObjectEditor(std::weak_ptr<SceneManager>{sceneManager}, timeManager->AverageFPS());
 	ImGui::Render();
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 

@@ -8,6 +8,7 @@
 #include "Settings/Global/GlobalLighting/GlobalLighting.h"
 
 #include "Scene/SceneManager/SceneManager.h"
+#include "Managers/Time/TimeModule.h"
 #include "Object/Object.h"
 #include "Object/Components/Transform/Transform.h"
 #include "Object/Components/Renderer/Renderer.h"
@@ -16,4 +17,4 @@
 
 class SceneManager;
 
-void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager);
+void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager, float avgFps);

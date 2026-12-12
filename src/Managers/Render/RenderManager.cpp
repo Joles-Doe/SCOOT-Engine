@@ -62,7 +62,7 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 
 	// Create new shadow maps
 	CreateShadowMaps(objects);
-	
+
 	// Render shadow maps
 	RenderShadowMaps(objects, lights, cameraPos);
 
@@ -146,12 +146,15 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 					
 					GlobalLight& globalLightSettings = GlobalLight::Get();
 
-					const auto pcfSamples = GeneratePcfSamples(globalLightSettings.pcfSampleSize);
+					const auto pcfSamples = GeneratePcfSamples(std::max(globalLightSettings.filterSampleCount, globalLightSettings.blockerSampleCount));
 
-					shader->SetUniform("uShadowSampleCount", globalLightSettings.pcfSampleSize);
+					shader->SetUniform("uFilterSampleCount", globalLightSettings.filterSampleCount);
+					shader->SetUniform("uBlockerSampleCount", globalLightSettings.blockerSampleCount);
 					shader->SetUniform("uShadowAngularRadius", globalLightSettings.shadowAngularRadius);
+					shader->SetUniform("uUseShadowPCSS", globalLightSettings.useShadowPCSS);
+					shader->SetUniform("uMaxFilterAnglePCSS", globalLightSettings.maxFilterAnglePCSS);
 
-					for (int k = 0; k < globalLightSettings.pcfSampleSize; ++k)
+					for (int k = 0; k < std::max(globalLightSettings.filterSampleCount, globalLightSettings.blockerSampleCount); ++k)
 					{
 						shader->SetUniform(
 							"uPcfKernel[" + std::to_string(k) + "]",
