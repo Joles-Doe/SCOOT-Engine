@@ -119,7 +119,6 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 					const std::string prefix = "uLights[" + std::to_string(i) + "].";
 
 					shader->SetUniform(prefix + "position", data.transform.position);
-					shader->SetUniform(prefix + "direction", data.direction);
 					shader->SetUniform(prefix + "color", data.light.color);
 					shader->SetUniform(prefix + "intensity", data.light.intensity);
 					shader->SetUniform(prefix + "range", data.light.range);
@@ -291,36 +290,6 @@ std::vector<const LightData*> RenderManager::GetLightsForObject(const std::vecto
 	return selectedLights;
 }
 
-glm::mat4 RenderManager::MakeDirectionalLightMatrix(const glm::vec3& cameraPos, const LightData& light) const
-{
-	constexpr float nearPlane = 0.1f;
-	constexpr float shadowDepth = 100.0f;
-	constexpr float halfShadowDepth = shadowDepth * 0.5f;
-	const glm::vec3 lightDirection = glm::normalize(light.direction);
-	const glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
-	const glm::vec3 up = std::abs(glm::dot(lightDirection, worldUp)) > 0.99f
-		? glm::vec3(0.0f, 0.0f, 1.0f)
-		: worldUp;
-
-	glm::mat4 view = glm::lookAt(
-		cameraPos - lightDirection * halfShadowDepth,
-		cameraPos,
-		up
-	);
-
-	glm::mat4 projection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, nearPlane, shadowDepth);
-
-	return projection * view;
-}
-
-glm::mat4 RenderManager::MakeSpotLightMatrix(const LightData& light) const
-{
-	constexpr float nearPlane = 0.1f;
-	const float farPlane = light.light.range;
-
-	return glm::mat4();
-}
-
 glm::mat4 RenderManager::MakeModelMatrix(const Transform& transform)
 {
 	glm::mat4 model{ 1.0f };
@@ -387,12 +356,7 @@ void RenderManager::CreateLightsVector(std::vector<LightData>& lights, const std
 		auto* transform = obj->TryGetComponent<Transform>();
 		if (!light || !light->isActive || !transform) continue;
 
-		glm::mat4 rotation(1.0f); // needs changing
-
-		const glm::vec3 localForward{ 0, 0, -1 };
-		const glm::vec3 direction = glm::normalize(glm::vec3(rotation * glm::vec4(localForward, 0.0f)));
-
-		lights.push_back({ *light, *transform, direction, obj.get() });
+		lights.push_back({ *light, *transform, obj.get() });
 	}
 }
 

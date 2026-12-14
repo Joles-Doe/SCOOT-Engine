@@ -6,17 +6,35 @@
 
 class EventManager;
 
+/** @brief Stores keyboard and mouse snapshots collected by the event manager. */
 class InputModule
 {
 public:
+	/** @brief Reports whether a key is currently down. */
 	bool KeyDown(SDL_Scancode key) const;
+
+	/** @brief Reports whether a key was released since the previous poll. */
 	bool KeyUp(SDL_Scancode key) const;
+
+	/** @brief Reports whether a key is down in both the current and previous polls. */
 	bool KeyHeld(SDL_Scancode key) const;
+
+	/** @brief Reports whether a key was pressed since the previous poll. */
 	bool KeyPressed(SDL_Scancode key) const;
+
+	/** @brief Reports whether a mouse button is currently down. */
 	bool MouseDown(Uint8 button) const;
+
+	/** @brief Reports whether a mouse button was pressed since the previous poll. */
 	bool MousePressed(Uint8 button) const;
+
+	/** @brief Reports whether a mouse button was released since the previous poll. */
 	bool MouseReleased(Uint8 button) const;
+
+	/** @brief Gets the current mouse position in window coordinates. */
 	glm::ivec2 MousePosition() const;
+
+	/** @brief Gets the relative mouse movement from the latest poll. */
 	glm::ivec2 MouseDelta() const;
 private:
 	Uint8 previousKeyboardState[SDL_NUM_SCANCODES]{ 0 };

@@ -1,26 +1,41 @@
 #include "Texture.h"
 
-Texture::Texture(const std::string& name) : textureName(name)
+namespace
+{
+/** @brief Finds a texture asset with any image format supported by the loader. */
+std::filesystem::path FindTexturePath(const std::string& name)
 {
 	const std::filesystem::path textureDirectory = std::filesystem::path("assets/textures") / name;
 	const char* extensions[] = {
 		".png", ".jpg", ".jpeg"
 	};
 
-	std::filesystem::path texturePath;
 	for (const char* extension : extensions)
 	{
 		const auto candidate = textureDirectory / (name + extension);
 		if (std::filesystem::exists(candidate))
 		{
-			texturePath = candidate;
-			break;
+			return candidate;
 		}
+	}
+
+	return {};
+}
+}
+
+Texture::Texture(const std::string& name) : textureName(name)
+{
+	std::filesystem::path texturePath = FindTexturePath(name);
+	if (texturePath.empty())
+	{
+		texturePath = FindTexturePath("default");
 	}
 
 	if (texturePath.empty())
 	{
-		texturePath = textureDirectory / (name + ".png");
+		throw std::runtime_error(
+			"Texture asset not found: " + name + " (fallback texture 'default' was not found)"
+		);
 	}
 
 	Load(texturePath.string());
@@ -29,10 +44,7 @@ Texture::Texture(const std::string& name) : textureName(name)
 
 Texture::~Texture()
 {
-	if (id)
-	{
-		glDeleteTextures(1, &id);
-	}
+	if (id) glDeleteTextures(1, &id);
 }
 
 Texture::Texture(Texture&& other) noexcept
@@ -48,8 +60,7 @@ Texture& Texture::operator=(Texture&& other) noexcept
 {
 	if (this != &other)
 	{
-		if (id)
-			glDeleteTextures(1, &id);
+		if (id) glDeleteTextures(1, &id);
 
 		id = std::exchange(other.id, 0);
 		textureName = std::move(other.textureName);

@@ -3,6 +3,7 @@
 const int sampleCounts[] = { 4, 8, 16, 32, 64 };
 const char* sampleLabels[] = { "4", "8", "16", "32", "64" };
 
+/** @brief Finds the preset sample-count index. */
 auto presetIndex = [&](int currentCount)
 {
     for (int i = 0; i < IM_ARRAYSIZE(sampleCounts); ++i)

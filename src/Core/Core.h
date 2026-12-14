@@ -13,13 +13,20 @@
 
 #include "Editor/ObjectEditor.h"
 
+/** @brief Coordinates engine services and advances the main frame loop. */
 class Core
 {
 public:
+	/** @brief Creates and connects the engine's runtime services. */
 	Core();
+
+	/** @brief Releases engine services. */
 	~Core();
 
+	/** @brief Advances one frame - updates input, scene and rendering. */
 	void Update();
+
+	/** @brief Reports whether the application should exit. */
 	bool QuitProgram();
 private:
 	bool quit{ false };

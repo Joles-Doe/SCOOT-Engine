@@ -10,6 +10,7 @@
 #include "Object/Components/Time/Time.h"
 #include "Object/Components/Light/Light.h"
 
+/** @brief Builds a small scene for visually inspecting engine rendering. */
 class VisualTestScene : public Scene
 {
 public:

@@ -1,5 +1,6 @@
 #pragma once
 
+/** @brief Stores process-wide lighting and shadow filtering settings. */
 struct GlobalLight
 {
     float shadowAngularRadius = 0.01f;

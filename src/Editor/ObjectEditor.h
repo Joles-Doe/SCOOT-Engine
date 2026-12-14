@@ -17,4 +17,5 @@
 
 class SceneManager;
 
+/** @brief ImGUI editor for GCP scene control. */
 void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager, float avgFps);

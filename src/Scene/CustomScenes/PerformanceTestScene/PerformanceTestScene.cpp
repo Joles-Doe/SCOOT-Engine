@@ -1,6 +1,5 @@
 #include "PerformanceTestScene.h"
 
-#include "Object/CustomObjects/TestObject/TestObject.h"
 #include "Object/CustomObjects/FreeLookCamera/FreeLookCamera.h"
 
 void PerformanceTestScene::Start()

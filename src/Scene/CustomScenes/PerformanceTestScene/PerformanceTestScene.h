@@ -13,6 +13,7 @@
 #include <memory>
 #include <random>
 
+/** @brief Builds a repeated object layout for rendering performance checks. */
 class PerformanceTestScene : public Scene
 {
 public:

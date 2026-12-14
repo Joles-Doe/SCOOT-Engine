@@ -3,8 +3,10 @@
 #include <string>
 #include "Object/Components/Base/Component.h"
 
+/** @brief Describes the model, material tint, and lighting options for an object. */
 struct Renderer : Component
 {
+	/** @brief Creates a renderer referencing a model and texture asset key. */
 	Renderer(std::string modelKey, std::string textureKey) : modelName(modelKey), textureName(textureKey) {}
 
 	std::string modelName;

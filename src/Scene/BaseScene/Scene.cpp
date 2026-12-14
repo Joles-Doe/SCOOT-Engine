@@ -13,7 +13,6 @@ void Scene::UpdateObjects()
 {
 	for (const auto& object : objectList)
 	{
-		if (object)
-			object->Update();
+		if (object) object->Update();
 	}
 }

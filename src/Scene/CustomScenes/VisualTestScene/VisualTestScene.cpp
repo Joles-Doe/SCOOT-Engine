@@ -2,7 +2,6 @@
 
 #include <memory>
 
-#include "Object/CustomObjects/TestObject/TestObject.h"
 #include "Object/CustomObjects/FreeLookCamera/FreeLookCamera.h"
 
 void VisualTestScene::Start()

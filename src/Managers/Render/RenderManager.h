@@ -29,24 +29,29 @@ struct LightData
 {
 	Light light;
 	Transform transform;
-	glm::vec3 direction;
 	const Object* object;
 };
 
+/** @brief Loads rendering resources and draws scene geometry and shadow maps. */
 class RenderManager
 {
 public:
+	/** @brief Initializes rendering resources for the window and camera services. */
 	RenderManager(std::weak_ptr<Window> window, std::weak_ptr<CameraManager> camera);
+	/** @brief Releases rendering resources. */
 	~RenderManager();
 
+	/** @brief Renders all eligible objects in the supplied scene object list. */
 	void DrawObjects(const std::vector<std::shared_ptr<Object>>& objects);
 private:
 	std::weak_ptr<Window> engineWindow;
 	std::weak_ptr<CameraManager> cameraManager;
 	std::pair<int, int> windowSize;
 
+	/** @brief Loads and compiles shader pairs found in the shader asset directory. */
 	std::shared_ptr<ShaderStore> CompileShaders();
 
+	/** @brief Selects the lights whose influence bounds overlap an object's bounds. */
 	std::vector<const LightData*> GetLightsForObject(const std::vector<LightData>& lights, const glm::vec3& objectPosition, const glm::vec3& objectScale) const;
 
 	std::shared_ptr<UniformStore> uniformStore;
@@ -58,18 +63,25 @@ private:
 	static const std::size_t MaxLightsPerObject{ 7 };
 
 	static constexpr int ShadowMapSize = 2048;
-	glm::mat4 MakeDirectionalLightMatrix(const glm::vec3& cameraPos, const LightData& light) const;
-	glm::mat4 MakeSpotLightMatrix(const LightData& light) const;
+
+	/** @brief Builds a model matrix from an object's transform component. */
 	glm::mat4 MakeModelMatrix(const Transform& transform);
 
+	/** @brief Recomputes the viewport dimensions after a window resize. */
 	void CalculateViewports();
 
+	/** @brief Uploads camera position and view-projection values to active shaders. */
 	void SetCameraUniforms(glm::vec3& cameraPosition);
 
+	/** @brief Collects active light components and their world transforms. */
 	void CreateLightsVector(std::vector<LightData>& lights, const std::vector<std::shared_ptr<Object>>& objects);
 
+	/** @brief Creates or updates shadow maps for shadow-casting lights. */
 	void CreateShadowMaps(const std::vector<std::shared_ptr<Object>>& objects);
 
+	/** @brief Renders shadow depth passes for the active lights. */
 	void RenderShadowMaps(const std::vector<std::shared_ptr<Object>>& objects, const std::vector<LightData>& lights, const glm::vec3& cameraPosition);
+
+	/** @brief Draws objects that can contribute depth to a shadow map. */
 	void DrawDepthCasters(const std::vector<std::shared_ptr<Object>>& objects, Shader& depthShader);
 };

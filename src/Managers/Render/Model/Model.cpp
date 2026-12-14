@@ -4,27 +4,42 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 
-Model::Model(const std::string& name) : modelName(name)
+namespace
+{
+/** @brief Finds a model asset with any file format supported by the loader. */
+std::filesystem::path FindModelPath(const std::string& name)
 {
     const std::filesystem::path modelDirectory = std::filesystem::path("assets/models") / name;
     const char* extensions[] = {
         ".obj", ".fbx", ".gltf", ".glb", ".dae", ".stl", ".ply", ".3ds"
     };
 
-    std::filesystem::path modelPath;
     for (const char* extension : extensions)
     {
         const auto candidate = modelDirectory / (name + extension);
         if (std::filesystem::exists(candidate))
         {
-            modelPath = candidate;
-            break;
+            return candidate;
         }
+    }
+
+    return {};
+}
+}
+
+Model::Model(const std::string& name) : modelName(name)
+{
+    std::filesystem::path modelPath = FindModelPath(name);
+    if (modelPath.empty())
+    {
+        modelPath = FindModelPath("cube");
     }
 
     if (modelPath.empty())
     {
-        modelPath = modelDirectory / (name + ".obj");
+        throw std::runtime_error(
+            "Model asset not found: " + name + " (fallback model 'cube' was not found)"
+        );
     }
 
     LoadModel(modelPath.string());
@@ -33,14 +48,11 @@ Model::Model(const std::string& name) : modelName(name)
 
 Model::~Model()
 {
-    if (ebo != 0)
-        glDeleteBuffers(1, &ebo);
+    if (ebo != 0) glDeleteBuffers(1, &ebo);
 
-    if (vbo != 0)
-        glDeleteBuffers(1, &vbo);
+    if (vbo != 0) glDeleteBuffers(1, &vbo);
 
-    if (vao != 0)
-        glDeleteVertexArrays(1, &vao);
+    if (vao != 0) glDeleteVertexArrays(1, &vao);
 }
 
 Model::Model(Model&& other) noexcept
@@ -57,12 +69,9 @@ Model& Model::operator=(Model&& other) noexcept
 {
     if (this != &other)
     {
-        if (ebo != 0)
-            glDeleteBuffers(1, &ebo);
-        if (vbo != 0)
-            glDeleteBuffers(1, &vbo);
-        if (vao != 0)
-            glDeleteVertexArrays(1, &vao);
+        if (ebo != 0) glDeleteBuffers(1, &ebo);
+        if (vbo != 0) glDeleteBuffers(1, &vbo);
+        if (vao != 0) glDeleteVertexArrays(1, &vao);
 
         modelName = std::move(other.modelName);
         vertices = std::move(other.vertices);
@@ -222,6 +231,5 @@ std::size_t Model::GetIndexCount() const
 
 void Model::Bind() const
 {
-
     glBindVertexArray(vao);
 }

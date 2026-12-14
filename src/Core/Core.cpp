@@ -46,7 +46,6 @@ void Core::Update()
 
 	sceneManager->UpdateObjects();
 
-	//rendering
 	renderManager->DrawObjects(sceneManager->GetObjects());
 
 	ImGui_ImplOpenGL3_NewFrame();

@@ -12,11 +12,13 @@
 #include "Object/Components/Light/Light.h"
 
 
+/** @brief Creates a resource key for an object's shadow map. */
 inline std::string ShadowMapKey(const Object* object)
 {
     return "light_" + std::to_string(reinterpret_cast<std::uintptr_t>(object));
 }
 
+/** @brief Generates a bounded set of samples for PCF filtering. */
 inline std::vector<glm::vec2> GeneratePcfSamples(int count)
 {
     constexpr float goldenAngle = 2.39996323f; // golden ratio
