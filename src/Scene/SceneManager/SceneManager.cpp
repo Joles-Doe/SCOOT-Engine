@@ -11,7 +11,11 @@ SceneManager::SceneManager(std::weak_ptr<CameraManager> cameraManager,
 		return std::make_unique<PerformanceTestScene>(cameraManager, timeModule, inputModule);
 		});
 
-	Load(SceneID::DEFAULT);
+	Register(SceneID::VISUAL, [cameraManager, timeModule, inputModule] {
+		return std::make_unique<VisualTestScene>(cameraManager, timeModule, inputModule);
+		});
+
+	Load(SceneID::VISUAL);
 }
 
 void SceneManager::Load(SceneID id)

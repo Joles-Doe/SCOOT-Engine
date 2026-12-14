@@ -223,8 +223,8 @@ add_executable(SCOOT-Engine
 
  "src/Settings/Global/GlobalLighting/GlobalLighting.h"
 
- "src/Scene/CustomScenes/TestScene/TestScene.h"
- "src/Scene/CustomScenes/TestScene/TestScene.cpp"
+ "src/Scene/CustomScenes/VisualTestScene/VisualTestScene.h"
+ "src/Scene/CustomScenes/VisualTestScene/VisualTestScene.cpp"
 
  "src/Scene/CustomScenes/PerformanceTestScene/PerformanceTestScene.h"
  "src/Scene/CustomScenes/PerformanceTestScene/PerformanceTestScene.cpp"

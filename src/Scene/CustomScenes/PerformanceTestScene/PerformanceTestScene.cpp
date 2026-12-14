@@ -14,7 +14,7 @@ void PerformanceTestScene::Start()
 	cam->Start();
 	camera.lock()->ActiveCamera(cam->TryGetComponent<Camera>());
 
-    constexpr int count = 20;
+    constexpr int count = 10;
     constexpr int columns = 5;
     constexpr float spacing = 20.0f;
     for (int i = 0; i < count; ++i)

@@ -1,7 +1,5 @@
 #include "Scene.h"
 
-#include <utility>
-
 Scene::Scene(std::weak_ptr<CameraManager> cameraManager, std::shared_ptr<TimeModule> timeModule, std::shared_ptr<InputModule> inputModule)
 	: camera(std::move(cameraManager)), time(std::move(timeModule)), input(std::move(inputModule))
 {}

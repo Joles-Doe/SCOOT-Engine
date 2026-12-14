@@ -1,4 +1,5 @@
 enum class SceneID
 {
-	DEFAULT
+	DEFAULT,
+	VISUAL
 };

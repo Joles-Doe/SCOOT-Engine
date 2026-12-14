@@ -10,7 +10,7 @@
 #include "Object/Components/Time/Time.h"
 #include "Object/Components/Light/Light.h"
 
-class TestScene : public Scene
+class VisualTestScene : public Scene
 {
 public:
 	using Scene::Scene;

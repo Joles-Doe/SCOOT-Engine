@@ -116,36 +116,6 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager, float avgFps)
             if (ImGui::Button("Remove Renderer")) object.RemoveComponent<Renderer>();
         }
 
-        if (Light* light = object.TryGetComponent<Light>())
-        {
-            ImGui::SeparatorText("Light");
-            ImGui::Checkbox("Active##Light", &light->isActive);
-            if (light->isActive)
-            {
-                ImGui::ColorEdit3("Color", &light->color.x);
-                ImGui::DragFloat("Intensity", &light->intensity, 0.1f);
-                ImGui::DragFloat("Range", &light->range, 0.1f);
-                ImGui::Checkbox("Casts Shadows##Light", &light->castShadows);
-            }
-
-            if (ImGui::Button("Remove Light")) object.RemoveComponent<Light>();
-        }
-
-        if (object.TryGetComponent<Light>() == nullptr)
-        {
-            if (ImGui::Button("Add Light"))
-            {
-                object.AddComponent<Light>();
-            }
-        }
-
-        if (ImGui::Button("Remove Object"))
-        {
-            objects.erase(objects.begin() + selectedIndex);
-            selectedIndex = -1;
-        }
-        
-
         static char modelKey[128] = "";
         static char textureKey[128] = "";
         if (object.TryGetComponent<Renderer>() == nullptr)
@@ -176,6 +146,37 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager, float avgFps)
                 ImGui::CloseCurrentPopup();
 
             ImGui::EndPopup();
+        }
+
+        if (Light* light = object.TryGetComponent<Light>())
+        {
+            ImGui::SeparatorText("Light");
+            ImGui::Checkbox("Active##Light", &light->isActive);
+            if (light->isActive)
+            {
+                ImGui::ColorEdit3("Color", &light->color.x);
+                ImGui::DragFloat("Intensity", &light->intensity, 0.1f);
+                ImGui::DragFloat("Range", &light->range, 0.1f);
+                ImGui::Checkbox("Casts Shadows##Light", &light->castShadows);
+            }
+
+            if (ImGui::Button("Remove Light")) object.RemoveComponent<Light>();
+        }
+
+        if (object.TryGetComponent<Light>() == nullptr)
+        {
+            if (ImGui::Button("Add Light"))
+            {
+                object.AddComponent<Light>();
+            }
+        }
+
+        
+
+        if (ImGui::Button("Remove Object"))
+        {
+            objects.erase(objects.begin() + selectedIndex);
+            selectedIndex = -1;
         }
     }
     ImGui::End();
