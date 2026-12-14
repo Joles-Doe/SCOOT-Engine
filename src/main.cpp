@@ -21,15 +21,3 @@ int main(int argc, char* argv[])
 
 /// Currently, I'm building this as a console app (for testing purposes).
 /// When submitting, change "add_executable(SCOOT-Engine" to "add_executable(SCOOT-Engine WIN32"
-/// 
-/// 
-/// 
-/// 
-/// 
-/// Currently needing implementing:
-/// 
-/// - Shadow Casting and Shadow map passing
-/// - - Shadow Mapping is done - casting for point lights complete (still need to do directional and spotlights)
-/// 
-/// - Soft Shadows
-/// - Additional Shadow techniques

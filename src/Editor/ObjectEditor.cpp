@@ -76,8 +76,6 @@ void DrawObjectEditor(std::weak_ptr<SceneManager> sceneManager, float avgFps)
 
             ImGui::DragFloat("PCSS Max Filter Angle", &globalLightSettings.maxFilterAnglePCSS, 0.001f, 0.0f, INFINITY);
         }
-        
-        //globalLightSettings.shadowAngularRadius = std::clamp(globalLightSettings.shadowAngularRadius, 0.001f, INFINITY);
     }
     ImGui::End();
 
