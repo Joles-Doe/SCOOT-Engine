@@ -1,0 +1,73 @@
+#pragma once
+
+#include <array>
+#include <map>
+#include <vector>
+#include <utility>
+#include <algorithm>
+
+#include "PhysicsHelper.h"
+
+#include "Object/Object.h"
+#include "Object/Components/Collider/Collider.h"
+#include "Object/Components/Rigidbody/Rigidbody.h"
+#include "Object/Components/Transform/Transform.h"
+
+enum class ColliderType
+{
+    BOX,
+    CAPSULE,
+    SPHERE
+};
+
+struct PhysicsData
+{
+    Transform* transform{ nullptr };
+    Rigidbody* rigidbody{ nullptr };
+
+    ColliderType colliderType{ 0 };
+    BoxCollider* box{ nullptr };
+    CapsuleCollider* capsule{ nullptr };
+    SphereCollider* sphere{ nullptr };
+};
+
+struct AABB
+{
+    glm::vec3 min;
+    glm::vec3 max;
+};
+
+class PhysicsManager
+{
+public:
+    void ResolveCollisions(const std::vector<std::shared_ptr<Object>>& objects);
+
+private:
+    static constexpr float CellSize = 10.0f;
+
+    using GridCell = std::array<int, 3>;
+
+    using SpatialGrid = std::map<
+        GridCell,
+        std::vector<std::size_t>
+    >;
+
+    using CollisionPair = std::pair<
+        std::size_t,
+        std::size_t
+    >;
+
+    std::vector<PhysicsData> CreateCollisionList(const std::vector<std::shared_ptr<Object>>& objects);
+
+    AABB GetObjectWorldBounds(const PhysicsData& data);
+    AABB GetObjectWorldBounds(const BoxCollider& collider, const Transform& transform);
+    AABB GetObjectWorldBounds(const CapsuleCollider& collider, const Transform& transform);
+    AABB GetObjectWorldBounds(const SphereCollider& collider, const Transform& transform);
+
+    GridCell GetCell(const glm::vec3& position);
+
+    SpatialGrid BuildSpatialGrid(const std::vector<PhysicsData>& objects);
+
+    std::vector<CollisionPair> FindCollisionPairs(const SpatialGrid& grid);
+
+};

@@ -82,6 +82,9 @@ public:
 
 	/** @brief Updates the object for the current frame. */
 	virtual void Update();
+
+	/** @brief Updates the object during the physics step. */
+	virtual void FixedUpdate();
 private:
 	std::vector<std::shared_ptr<IComponent>> components;
 

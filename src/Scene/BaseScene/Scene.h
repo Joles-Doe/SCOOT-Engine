@@ -24,6 +24,9 @@ public:
 
 	/** @brief Calls Update on each non-null object in the scene. */
 	void UpdateObjects();
+
+	/** @brief Calls FixedUpdate on each non-null object in the scene. */
+	void FixedUpdateObjects();
 protected:
 	std::weak_ptr<CameraManager> camera;
 	std::shared_ptr<TimeModule> time;

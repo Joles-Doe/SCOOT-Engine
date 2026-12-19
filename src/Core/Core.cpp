@@ -14,11 +14,11 @@ Core::Core()
 
 	sceneManager = std::make_shared<SceneManager>(std::weak_ptr<CameraManager>{cameraManager}, timeManager->GetTimeModule(), eventManager->GetInputModule());
 
+	physicsManager = std::make_unique<PhysicsManager>();
+
 	// HUD Manager
 	
 	// Audio Manager
-
-	//auto test = this->weak_from_this();
 }
 
 Core::~Core()
@@ -37,14 +37,15 @@ void Core::Update()
 		quit = true;
 	}
 
+	sceneManager->UpdateObjects();
+
 	timeManager->ProcessAccumulator();
 	while (timeManager->DoPhysicsUpdate())
 	{
-		// update physics
+		physicsManager->ResolveCollisions(sceneManager->GetObjects());
+		sceneManager->FixedUpdateObjects();
 		timeManager->SubtractAccumulator();
 	}
-
-	sceneManager->UpdateObjects();
 
 	renderManager->DrawObjects(sceneManager->GetObjects());
 

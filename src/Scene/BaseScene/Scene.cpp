@@ -16,3 +16,11 @@ void Scene::UpdateObjects()
 		if (object) object->Update();
 	}
 }
+
+void Scene::FixedUpdateObjects()
+{
+	for (const auto& object : objectList)
+	{
+		if (object) object->FixedUpdate();
+	}
+}

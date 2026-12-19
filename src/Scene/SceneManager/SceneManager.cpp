@@ -37,6 +37,11 @@ void SceneManager::UpdateObjects()
 	currentScene->UpdateObjects();
 }
 
+void SceneManager::FixedUpdateObjects()
+{
+	currentScene->FixedUpdateObjects();
+}
+
 void SceneManager::Register(SceneID id, SceneFactory factory)
 {
 	factories[id] = std::move(factory);

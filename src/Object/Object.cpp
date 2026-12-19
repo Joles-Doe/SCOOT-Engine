@@ -10,3 +10,7 @@ void Object::Start()
 void Object::Update()
 {
 }
+
+void Object::FixedUpdate()
+{
+}

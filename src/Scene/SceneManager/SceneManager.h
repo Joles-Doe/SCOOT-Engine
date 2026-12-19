@@ -33,8 +33,11 @@ public:
 	/** @brief Gets the active scene's object list. */
 	std::vector<std::shared_ptr<Object>>& GetObjects();
 
-	/** @brief Updates all objects in the active scene. */
+	/** @brief Calls Update() to all objects in the active scene. */
 	void UpdateObjects();
+
+	/** @brief Calls FixedUpdate() to all objects in the active scene. */
+	void FixedUpdateObjects();
 
 private:
 	/** @brief Associates a scene identifier with its factory. */

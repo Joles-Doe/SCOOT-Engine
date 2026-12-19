@@ -10,6 +10,7 @@
 #include "Managers/Render/RenderManager.h"
 #include "Scene/SceneManager/SceneManager.h"
 #include "Managers/Camera/CameraManager.h"
+#include "Managers/Physics/PhysicsManager.h"
 
 #include "Editor/ObjectEditor.h"
 
@@ -38,4 +39,5 @@ private:
 	std::unique_ptr<RenderManager> renderManager;
 	std::shared_ptr<SceneManager> sceneManager;
 	std::shared_ptr<CameraManager> cameraManager;
+	std::unique_ptr<PhysicsManager> physicsManager;
 };

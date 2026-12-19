@@ -191,6 +191,10 @@ add_executable(SCOOT-Engine
  "src/Managers/Render/ShadowMap/ShadowMap.cpp"
  "src/Managers/Render/ShadowMap/ShadowMapHelper.h"
 
+ "src/Managers/Physics/PhysicsManager.h"
+ "src/Managers/Physics/PhysicsManager.cpp"
+ "src/Managers/Physics/PhysicsHelper.h"
+
  "src/Scene/SceneManager/SceneManager.h"
  "src/Scene/SceneManager/SceneManager.cpp"
 
@@ -220,6 +224,8 @@ add_executable(SCOOT-Engine
  "src/Object/Components/Light/Light.h"
 
  "src/Object/Components/Camera/Camera.h"
+
+ "src/Object/Components/Rigidbody/Rigidbody.h"
 
  "src/Settings/Global/GlobalLighting/GlobalLighting.h"
 
