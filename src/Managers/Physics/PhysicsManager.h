@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "PhysicsHelper.h"
+#include "Collision/CollisionInfo.h"
 
 #include "Object/Object.h"
 #include "Object/Components/Collider/Collider.h"
@@ -16,7 +17,6 @@
 enum class ColliderType
 {
     BOX,
-    CAPSULE,
     SPHERE
 };
 
@@ -27,7 +27,6 @@ struct PhysicsData
 
     ColliderType colliderType{ 0 };
     BoxCollider* box{ nullptr };
-    CapsuleCollider* capsule{ nullptr };
     SphereCollider* sphere{ nullptr };
 };
 
@@ -61,13 +60,15 @@ private:
 
     AABB GetObjectWorldBounds(const PhysicsData& data);
     AABB GetObjectWorldBounds(const BoxCollider& collider, const Transform& transform);
-    AABB GetObjectWorldBounds(const CapsuleCollider& collider, const Transform& transform);
     AABB GetObjectWorldBounds(const SphereCollider& collider, const Transform& transform);
+
+    CollisionInfo BoxToBoxCollision(const PhysicsData& boxA, const PhysicsData& boxB);
+    CollisionInfo BoxToSphereCollision(const PhysicsData& box, const PhysicsData& sphere);
+    CollisionInfo SphereToSphereCollision(const PhysicsData& sphereA, const PhysicsData& sphereB);
 
     GridCell GetCell(const glm::vec3& position);
 
     SpatialGrid BuildSpatialGrid(const std::vector<PhysicsData>& objects);
 
     std::vector<CollisionPair> FindCollisionPairs(const SpatialGrid& grid);
-
 };

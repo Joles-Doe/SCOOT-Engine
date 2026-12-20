@@ -195,6 +195,8 @@ add_executable(SCOOT-Engine
  "src/Managers/Physics/PhysicsManager.cpp"
  "src/Managers/Physics/PhysicsHelper.h"
 
+ "src/Managers/Physics/Collision/CollisionInfo.h"
+
  "src/Scene/SceneManager/SceneManager.h"
  "src/Scene/SceneManager/SceneManager.cpp"
 
