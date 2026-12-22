@@ -5,6 +5,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "Object/Components/Transform/Transform.h"
+#include "Object/Components/Rigidbody/Rigidbody.h"
 
 inline glm::mat3 GetLinearTransform(const Transform& transform)
 {
@@ -66,4 +67,50 @@ inline bool CheckAxis(glm::vec3 axis, const glm::mat3& axesA, const glm::vec3& e
     }
 
     return true;
+}
+
+inline float GetInverseMass(const Rigidbody* body)
+{
+    if (!body || body->type != BodyType::Dynamic) return 0.0f;
+    if (body->mass <= 0.0f) return 0.0f;
+
+    return 1.0f / body->mass;
+}
+
+inline glm::mat3 GetSphereInverseInertia(float mass, float radius)
+{
+    if (mass <= 0.0f || radius <= 0.0f) return glm::mat3(0.0f);
+
+    float inertia = (2.0f / 5.0f) * mass * radius * radius;
+
+    return glm::mat3(1.0f / inertia);
+}
+
+inline glm::mat3 GetBoxInverseInertia(float mass, const glm::vec3& halfExtents)
+{
+    if (mass <= 0.0f) return glm::mat3(0.0f);
+
+    float x = halfExtents.x;
+    float y = halfExtents.y;
+    float z = halfExtents.z;
+
+    glm::vec3 inertia = (mass / 3.0f) * glm::vec3(
+        y * y + z * z,
+        x * x + z * z,
+        x * x + y * y
+    );
+
+    glm::mat3 inverseInertia(0.0f);
+    if (inertia.x > 0.0f) inverseInertia[0][0] = 1.0f / inertia.x;
+    if (inertia.y > 0.0f) inverseInertia[1][1] = 1.0f / inertia.y;
+    if (inertia.z > 0.0f) inverseInertia[2][2] = 1.0f / inertia.z;
+
+    return inverseInertia;
+}
+
+inline glm::vec3 GetContactVelocity(const Rigidbody* body, const glm::vec3& r)
+{
+    if (!body || body->type == BodyType::Static) return glm::vec3(0.0f);
+
+    return body->velocity + glm::cross(body->angularVelocity, r);
 }

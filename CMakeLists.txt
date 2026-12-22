@@ -231,15 +231,14 @@ add_executable(SCOOT-Engine
 
  "src/Settings/Global/GlobalLighting/GlobalLighting.h"
 
- "src/Scene/CustomScenes/VisualTestScene/VisualTestScene.h"
- "src/Scene/CustomScenes/VisualTestScene/VisualTestScene.cpp"
-
- "src/Scene/CustomScenes/PerformanceTestScene/PerformanceTestScene.h"
- "src/Scene/CustomScenes/PerformanceTestScene/PerformanceTestScene.cpp"
+ "src/Scene/CustomScenes/TestScene/TestScene.h"
+ "src/Scene/CustomScenes/TestScene/TestScene.cpp"
 
  "src/Object/CustomObjects/FreeLookCamera/FreeLookCamera.h"
  "src/Object/CustomObjects/FreeLookCamera/FreeLookCamera.cpp"
 )
+
+target_compile_definitions(SCOOT-Engine PRIVATE GLM_ENABLE_EXPERIMENTAL)
 
 target_include_directories(SCOOT-Engine PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"

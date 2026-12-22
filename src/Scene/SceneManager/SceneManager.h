@@ -14,8 +14,7 @@
 #include "Scene/SceneIDs.h"
 #include "Scene/BaseScene/Scene.h"
 
-#include "Scene/CustomScenes/VisualTestScene/VisualTestScene.h"
-#include "Scene/CustomScenes/PerformanceTestScene/PerformanceTestScene.h"
+#include "Scene/CustomScenes/TestScene/TestScene.h"
 
 /** @brief Callable that constructs a scene instance. */
 using SceneFactory = std::function<std::unique_ptr<Scene>()>;

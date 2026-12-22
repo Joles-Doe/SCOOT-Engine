@@ -5,6 +5,8 @@
 #include <vector>
 #include <utility>
 #include <algorithm>
+#include <glm/gtc/quaternion.hpp>
+#include <glm/gtx/euler_angles.hpp>
 
 #include "PhysicsHelper.h"
 #include "Collision/CollisionInfo.h"
@@ -36,9 +38,16 @@ struct AABB
     glm::vec3 max;
 };
 
+struct ClippingPlane
+{
+    glm::vec3 normal;
+    glm::vec3 point;
+};
+
 class PhysicsManager
 {
 public:
+    void IntegrateRigidbodies(const std::vector<std::shared_ptr<Object>>& objects, float fixedDeltaTime);
     void ResolveCollisions(const std::vector<std::shared_ptr<Object>>& objects);
 
 private:
@@ -66,9 +75,13 @@ private:
     CollisionInfo BoxToSphereCollision(const PhysicsData& box, const PhysicsData& sphere);
     CollisionInfo SphereToSphereCollision(const PhysicsData& sphereA, const PhysicsData& sphereB);
 
+    void ApplyImpulse(PhysicsData& objectA, PhysicsData& objectB, const CollisionInfo& info);
+
     GridCell GetCell(const glm::vec3& position);
 
     SpatialGrid BuildSpatialGrid(const std::vector<PhysicsData>& objects);
 
     std::vector<CollisionPair> FindCollisionPairs(const SpatialGrid& grid);
+
+    static glm::mat3 GetWorldInverseInertia(const PhysicsData& data);
 };

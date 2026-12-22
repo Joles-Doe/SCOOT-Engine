@@ -1,0 +1,71 @@
+#include "TestScene.h"
+
+#include <memory>
+
+#include "Object/CustomObjects/FreeLookCamera/FreeLookCamera.h"
+
+void TestScene::Start()
+{
+	auto cam = std::make_shared<FreeLookCamera>();
+	cam->AddComponent<Transform>();
+	cam->AddComponent<Camera>();
+	cam->AddComponent<Time>(time);
+	cam->AddComponent<Input>(input);
+	objectList.push_back(cam);
+	cam->Start();
+	cam->TryGetComponent<Transform>()->position = { -24.84f, 7.88f, 12.48f };
+	cam->TryGetComponent<Transform>()->rotation = { -11.9f, -63.8f, 0.0f };
+	camera.lock()->ActiveCamera(cam->TryGetComponent<Camera>());
+
+	auto light = std::make_shared<Object>();
+	light->AddComponent<Transform>().position = { 0.0f, 20.0f, 0.0f };
+	light->AddComponent<Renderer>("cube", "default");
+	auto& lightComp = light->AddComponent<Light>();
+	lightComp.intensity = 5.0f;
+	lightComp.range = 100.0f;
+	objectList.push_back(light);
+	light->Start();
+
+	auto floor = std::make_shared<Object>();
+	floor->AddComponent<Transform>().position = { 0.0f, -1.0f, 0.0f };
+	floor->TryGetComponent<Transform>()->scale = { 20.0f, 1.0f, 20.0f };
+	floor->AddComponent<Renderer>("cube", "default");
+	floor->AddComponent<BoxCollider>().halfExtents = { 1.0f, 1.0f, 1.0f };
+	floor->AddComponent<Rigidbody>().type = BodyType::Static;
+	objectList.push_back(floor);
+	floor->Start();
+
+	auto box = std::make_shared<Object>();
+	box->AddComponent<Transform>().position = { 0.0f, 5.0f, 0.0f };
+	box->AddComponent<Renderer>("cube", "default");
+	box->AddComponent<BoxCollider>().halfExtents = glm::vec3(1.0f);
+	box->AddComponent<Rigidbody>().type = BodyType::Dynamic;
+	objectList.push_back(box);
+	box->Start();
+
+	box->TryGetComponent<Rigidbody>()->velocity = { -10.0f, 0.0f, 0.0f };
+	box->TryGetComponent<Rigidbody>()->angularVelocity = { -10.0f, 0.0f, 0.0f };
+	box->TryGetComponent<Rigidbody>()->mass = 5.0f;
+
+	auto ball = std::make_shared<Object>();
+	ball->AddComponent<Transform>().position = { 5.0f, 5.0f, 0.0f };
+	ball->TryGetComponent<Transform>()->scale = { 0.5f, 0.5f, 0.5f };
+	ball->AddComponent<Renderer>("sphere", "test");
+	ball->AddComponent<SphereCollider>().radius = 1.0f;
+	ball->AddComponent<Rigidbody>().type = BodyType::Dynamic;
+	objectList.push_back(ball);
+	ball->Start();
+
+	ball->TryGetComponent<Rigidbody>()->velocity = { -10.0f, 0.0f, 0.0f };
+	ball->TryGetComponent<Rigidbody>()->angularVelocity = { -20.0f, 0.0f, 0.0f };
+	ball->TryGetComponent<Rigidbody>()->mass = 5.0f;
+
+	/*ball = std::make_shared<Object>();
+	ball->AddComponent<Transform>().position = { -10.0f, 20.0f, 0.0f };
+	ball->TryGetComponent<Transform>()->scale = { 1.5f, 1.5f, 1.5f };
+	ball->AddComponent<Renderer>("sphere", "default");
+	ball->AddComponent<SphereCollider>().radius = 1.0f;
+	ball->AddComponent<Rigidbody>().type = BodyType::Dynamic;
+	objectList.push_back(ball);
+	ball->Start();*/
+}

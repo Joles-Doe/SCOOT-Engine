@@ -9,12 +9,11 @@
 #include "Object/Components/Input/Input.h"
 #include "Object/Components/Time/Time.h"
 #include "Object/Components/Light/Light.h"
+#include "Object/Components/Collider/Collider.h"
+#include "Object/Components/Rigidbody/Rigidbody.h"
 
-#include <memory>
-#include <random>
-
-/** @brief Builds a repeated object layout for rendering performance checks. */
-class PerformanceTestScene : public Scene
+/** @brief Builds a small scene for visually inspecting engine rendering. */
+class TestScene : public Scene
 {
 public:
 	using Scene::Scene;

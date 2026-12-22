@@ -42,8 +42,9 @@ void Core::Update()
 	timeManager->ProcessAccumulator();
 	while (timeManager->DoPhysicsUpdate())
 	{
-		physicsManager->ResolveCollisions(sceneManager->GetObjects());
 		sceneManager->FixedUpdateObjects();
+		physicsManager->IntegrateRigidbodies(sceneManager->GetObjects(), timeManager->GetTimeModule()->FixedDeltaTime());
+		physicsManager->ResolveCollisions(sceneManager->GetObjects());
 		timeManager->SubtractAccumulator();
 	}
 
