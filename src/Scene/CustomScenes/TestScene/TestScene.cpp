@@ -4,6 +4,8 @@
 
 #include "Object/CustomObjects/FreeLookCamera/FreeLookCamera.h"
 
+#include "Object/CustomObjects/BouncyBallTest/BouncyBallTest.h"
+
 void TestScene::Start()
 {
 	auto cam = std::make_shared<FreeLookCamera>();
@@ -68,4 +70,13 @@ void TestScene::Start()
 	ball->AddComponent<Rigidbody>().type = BodyType::Dynamic;
 	objectList.push_back(ball);
 	ball->Start();*/
+
+	ball = std::make_shared<BouncyBallTest>();
+	ball->AddComponent<Transform>().position = { -10.0f, 20.0f, 0.0f };
+	ball->TryGetComponent<Transform>()->scale = { 1.5f, 1.5f, 1.5f };
+	ball->AddComponent<Renderer>("sphere", "default");
+	ball->AddComponent<SphereCollider>().radius = 1.0f;
+	ball->AddComponent<Rigidbody>().type = BodyType::Dynamic;
+	objectList.push_back(ball);
+	ball->Start();
 }

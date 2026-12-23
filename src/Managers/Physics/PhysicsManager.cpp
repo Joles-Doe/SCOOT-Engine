@@ -15,7 +15,13 @@ void PhysicsManager::IntegrateRigidbodies(const std::vector<std::shared_ptr<Obje
         if (!body->isActive) continue;
         if (body->type == BodyType::Static) continue;
 
-        if (body->type == BodyType::Dynamic) body->velocity += gravity * body->gravityScale * fixedDeltaTime;
+        if (body->type == BodyType::Dynamic && body->mass > 0.0f)
+        {
+            glm::vec3 acceleration = gravity * body->gravityScale + body->accumulatedForce / body->mass;
+            body->velocity += acceleration * fixedDeltaTime;
+        }
+
+        body->accumulatedForce = glm::vec3(0.0f);
         transform->position += body->velocity * fixedDeltaTime;
 
         float angularSpeed = glm::length(body->angularVelocity);
@@ -47,6 +53,8 @@ void PhysicsManager::ResolveCollisions(const std::vector<std::shared_ptr<Object>
     auto grid = BuildSpatialGrid(physObjects);
 
     auto pairs = FindCollisionPairs(grid);
+    CollisionStates currentCollisions;
+    std::owner_less<std::weak_ptr<Object>> less;
 
     for (const auto& [a, b] : pairs)
     {
@@ -84,9 +92,53 @@ void PhysicsManager::ResolveCollisions(const std::vector<std::shared_ptr<Object>
 
         if (info.collided)
         {
+            ObjectCollisionPair pair{ objectA.owner, objectB.owner };
+            CollisionInfo pairInfo = info;
+            if (less(pair.second, pair.first))
+            {
+                std::swap(pair.first, pair.second);
+                pairInfo.normal = -pairInfo.normal;
+            }
+
+            currentCollisions.emplace(pair, pairInfo);
             ApplyImpulse(objectA, objectB, info);
         }
     }
+
+    for (const auto& [pair, info] : currentCollisions)
+    {
+        auto first = pair.first.lock();
+        auto second = pair.second.lock();
+        CollisionInfo reversedInfo = info;
+        reversedInfo.normal = -reversedInfo.normal;
+
+        if (activeCollisions.find(pair) == activeCollisions.end())
+        {
+            if (first) first->OnCollisionEnter(second, info);
+            if (second) second->OnCollisionEnter(first, reversedInfo);
+        }
+        else
+        {
+            if (first) first->OnCollisionStay(second, info);
+            if (second) second->OnCollisionStay(first, reversedInfo);
+        }
+    }
+
+    for (const auto& [pair, info] : activeCollisions)
+    {
+        if (currentCollisions.find(pair) == currentCollisions.end())
+        {
+            auto first = pair.first.lock();
+            auto second = pair.second.lock();
+            CollisionInfo reversedInfo = info;
+            reversedInfo.normal = -reversedInfo.normal;
+
+            if (first) first->OnCollisionExit(second, info);
+            if (second) second->OnCollisionExit(first, reversedInfo);
+        }
+    }
+
+    activeCollisions.swap(currentCollisions);
 }
 
 std::vector<PhysicsData> PhysicsManager::CreateCollisionList(const std::vector<std::shared_ptr<Object>>& objects)
@@ -103,6 +155,7 @@ std::vector<PhysicsData> PhysicsManager::CreateCollisionList(const std::vector<s
 
         PhysicsData data;
 
+        data.owner = obj;
         data.transform = transform;
         data.rigidbody = obj->TryGetComponent<Rigidbody>();
 
@@ -262,14 +315,6 @@ CollisionInfo PhysicsManager::BoxToBoxCollision(const PhysicsData& boxA, const P
 
         glm::vec3 sideA = referenceAxes[sideAxisA] * referenceExtents[sideAxisA];
         glm::vec3 sideB = referenceAxes[sideAxisB] * referenceExtents[sideAxisB];
-
-        glm::vec3 corners[4] =
-        {
-            faceCenter - sideA - sideB,
-            faceCenter + sideA - sideB,
-            faceCenter + sideA + sideB,
-            faceCenter - sideA + sideB
-        };
 
         glm::vec3 incidentCenter = referenceIsA ? centerB : centerA;
         glm::mat3 incidentAxes = referenceIsA ? axesB : axesA;
@@ -621,7 +666,7 @@ void PhysicsManager::ApplyImpulse(PhysicsData& objectA, PhysicsData& objectB, co
     if (velocityAlongNormal >= 0.0f) return;
     if (effectiveInverseMass <= 0.0f) return;
 
-    constexpr float restitution = 0.0f;
+    constexpr float restitution = 0.3f; /// Maybe change in favor for a physics material
 
     float impulseMagnitude = -(1.0f + restitution) * velocityAlongNormal / effectiveInverseMass;
     glm::vec3 impulse = info.normal * impulseMagnitude;
@@ -656,7 +701,7 @@ void PhysicsManager::ApplyImpulse(PhysicsData& objectA, PhysicsData& objectB, co
     float tangentInverseMass = totalInverseMass + glm::dot(tangent, angularA + angularB);
     if (tangentInverseMass <= 0.0f) return;
 
-    constexpr float friction = 0.3f;
+    constexpr float friction = 0.3f; /// Maybe change in favor for a physics material
 
     float frictionMagnitude = -tangentSpeed / tangentInverseMass;
     float maxFriction = friction * impulseMagnitude;

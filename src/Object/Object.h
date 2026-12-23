@@ -8,10 +8,16 @@
 
 #include "Components/Base/Component.h"
 #include "Object/Components/Base/Component.h"
+#include "Object/Components/Camera/Camera.h"
+#include "Object/Components/Collider/Collider.h"
+#include "Object/Components/Light/Light.h"
 #include "Object/Components/Transform/Transform.h"
 #include "Object/Components/Renderer/Renderer.h"
 #include "Object/Components/Input/Input.h"
 #include "Object/Components/Time/Time.h"
+#include "Object/Components/Rigidbody/Rigidbody.h"
+
+struct CollisionInfo;
 
 /** @brief Base scene object that owns components and receives lifecycle calls. */
 class Object : public std::enable_shared_from_this<Object>
@@ -85,6 +91,15 @@ public:
 
 	/** @brief Updates the object during the physics step. */
 	virtual void FixedUpdate();
+
+	/** @brief Called when a collision begins. The normal points toward the other object. */
+	virtual void OnCollisionEnter(const std::shared_ptr<Object>& other, const CollisionInfo& info);
+
+	/** @brief Called on subsequent physics steps while the collision continues. */
+	virtual void OnCollisionStay(const std::shared_ptr<Object>& other, const CollisionInfo& info);
+
+	/** @brief Called when a collision ends. Other may be null if it was destroyed. */
+	virtual void OnCollisionExit(const std::shared_ptr<Object>& other, const CollisionInfo& info);
 private:
 	std::vector<std::shared_ptr<IComponent>> components;
 

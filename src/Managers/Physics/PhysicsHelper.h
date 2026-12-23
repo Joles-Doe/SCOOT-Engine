@@ -7,6 +7,7 @@
 #include "Object/Components/Transform/Transform.h"
 #include "Object/Components/Rigidbody/Rigidbody.h"
 
+/** @brief Builds the rotation and scale matrix for a transform. */
 inline glm::mat3 GetLinearTransform(const Transform& transform)
 {
     glm::mat4 rotation(1.0f);
@@ -35,6 +36,7 @@ inline glm::mat3 GetLinearTransform(const Transform& transform)
     return linear;
 }
 
+/** @brief Computes a box's projected radius along an axis. */
 inline float GetBoxProjection(const glm::vec3& axis, const glm::mat3& boxAxes, const glm::vec3& extents)
 {
     return
@@ -43,6 +45,7 @@ inline float GetBoxProjection(const glm::vec3& axis, const glm::mat3& boxAxes, c
         extents.z * glm::abs(glm::dot(axis, boxAxes[2]));
 }
 
+/** @brief Tests box overlap along a separating axis. */
 inline bool CheckAxis(glm::vec3 axis, const glm::mat3& axesA, const glm::vec3& extentsA, const glm::mat3& axesB, const glm::vec3& extentsB, const glm::vec3& centerDifference, float& minimumOverlap, glm::vec3& normal)
 {
     float lengthSquared = glm::dot(axis, axis);
@@ -69,6 +72,7 @@ inline bool CheckAxis(glm::vec3 axis, const glm::mat3& axesA, const glm::vec3& e
     return true;
 }
 
+/** @brief Computes the inverse mass used in collision resolution. */
 inline float GetInverseMass(const Rigidbody* body)
 {
     if (!body || body->type != BodyType::Dynamic) return 0.0f;
@@ -77,6 +81,7 @@ inline float GetInverseMass(const Rigidbody* body)
     return 1.0f / body->mass;
 }
 
+/** @brief Computes the inverse inertia tensor of a solid sphere. */
 inline glm::mat3 GetSphereInverseInertia(float mass, float radius)
 {
     if (mass <= 0.0f || radius <= 0.0f) return glm::mat3(0.0f);
@@ -86,6 +91,7 @@ inline glm::mat3 GetSphereInverseInertia(float mass, float radius)
     return glm::mat3(1.0f / inertia);
 }
 
+/** @brief Computes the local inverse inertia tensor of a solid box. */
 inline glm::mat3 GetBoxInverseInertia(float mass, const glm::vec3& halfExtents)
 {
     if (mass <= 0.0f) return glm::mat3(0.0f);
@@ -108,6 +114,7 @@ inline glm::mat3 GetBoxInverseInertia(float mass, const glm::vec3& halfExtents)
     return inverseInertia;
 }
 
+/** @brief Computes the linear velocity at a contact point. */
 inline glm::vec3 GetContactVelocity(const Rigidbody* body, const glm::vec3& r)
 {
     if (!body || body->type == BodyType::Static) return glm::vec3(0.0f);

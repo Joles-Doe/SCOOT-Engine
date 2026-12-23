@@ -236,6 +236,9 @@ add_executable(SCOOT-Engine
 
  "src/Object/CustomObjects/FreeLookCamera/FreeLookCamera.h"
  "src/Object/CustomObjects/FreeLookCamera/FreeLookCamera.cpp"
+ 
+ "src/Object/CustomObjects/BouncyBallTest/BouncyBallTest.h"
+ "src/Object/CustomObjects/BouncyBallTest/BouncyBallTest.cpp"
 )
 
 target_compile_definitions(SCOOT-Engine PRIVATE GLM_ENABLE_EXPERIMENTAL)

@@ -39,8 +39,10 @@ Currently exists:
 
 Needs adding
 
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 - Physics (Currently have a collider component with minimal information)
 - - Rigidbody component
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 - Model Animation (Existing model importing needs some tweaking. Will need to experiment)
 - - https://chatgpt.com/s/cx_6b21f8aa940c8191944097c8bdbfb82c
