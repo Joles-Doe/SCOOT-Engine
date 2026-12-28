@@ -1,9 +1,10 @@
 #pragma once
 
 #include <string>
+#include <glm/glm.hpp>
 #include "Object/Components/Base/Component.h"
 
-/** @brief Describes the model, material tint, and lighting options for an object. */
+/** @brief Describes an object's model, animation playback, material, and lighting. */
 struct Renderer : Component
 {
 	/** @brief Creates a renderer referencing a model and texture asset key. */
@@ -11,6 +12,10 @@ struct Renderer : Component
 
 	std::string modelName;
 	std::string textureName;
+	std::string animationClip;
+	float animationTimeSeconds{ 0.0f };
+	float playbackSpeed{ 1.0f };
+	bool looping{ true };
 	bool useFaceCulling{ true };
 	glm::vec3 baseColor{ 1.0f }; // Tint (Default is 1,1,1 - Unchanged tint)
 	bool affectedByLighting{ true };

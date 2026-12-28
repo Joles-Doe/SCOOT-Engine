@@ -41,8 +41,8 @@ public:
 	/** @brief Releases rendering resources. */
 	~RenderManager();
 
-	/** @brief Renders all eligible objects in the supplied scene object list. */
-	void DrawObjects(const std::vector<std::shared_ptr<Object>>& objects);
+	/** @brief Advances animation playback and renders eligible scene objects. */
+	void DrawObjects(const std::vector<std::shared_ptr<Object>>& objects, float deltaTime);
 private:
 	std::weak_ptr<Window> engineWindow;
 	std::weak_ptr<CameraManager> cameraManager;
@@ -84,4 +84,7 @@ private:
 
 	/** @brief Draws objects that can contribute depth to a shadow map. */
 	void DrawDepthCasters(const std::vector<std::shared_ptr<Object>>& objects, Shader& depthShader);
+
+	/** @brief Uploads an object's bone palette to the active shader. */
+	void SetSkinningUniforms(Shader& shader, const Model& model, const Renderer& renderer) const;
 };

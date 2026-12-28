@@ -3,8 +3,8 @@
 #include <memory>
 
 #include "Object/CustomObjects/FreeLookCamera/FreeLookCamera.h"
-
 #include "Object/CustomObjects/BouncyBallTest/BouncyBallTest.h"
+#include "Object/CustomObjects/AnimationTest/AnimationTest.h"
 
 void TestScene::Start()
 {
@@ -79,4 +79,13 @@ void TestScene::Start()
 	ball->AddComponent<Rigidbody>().type = BodyType::Dynamic;
 	objectList.push_back(ball);
 	ball->Start();
+
+	auto anim = std::make_shared<AnimationTest>();
+	anim->AddComponent<Transform>().position = { 5.0f, 2.0f, 2.0f };
+	anim->TryGetComponent<Transform>()->scale = { 0.05f, 0.05f, 0.05f };
+	anim->AddComponent<Renderer>("animtest", "test");
+	anim->AddComponent<Input>(input);
+	anim->AddComponent<Time>(time);
+	objectList.push_back(anim);
+	anim->Start();
 }

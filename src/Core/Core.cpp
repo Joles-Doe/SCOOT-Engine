@@ -48,7 +48,7 @@ void Core::Update()
 		timeManager->SubtractAccumulator();
 	}
 
-	renderManager->DrawObjects(sceneManager->GetObjects());
+	renderManager->DrawObjects(sceneManager->GetObjects(), timeManager->GetTimeModule()->DeltaTime());
 
 	ImGui_ImplOpenGL3_NewFrame();
 	ImGui_ImplSDL2_NewFrame();

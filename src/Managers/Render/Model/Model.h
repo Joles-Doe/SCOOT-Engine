@@ -8,15 +8,9 @@
 #include <filesystem>
 #include <stdexcept>
 #include <utility>
+#include "AnimationHelper.h"
 
-struct Vertex
-{
-	glm::vec3 position{ 0.0f };
-	glm::vec2 texCoord{ 0.0f };
-	glm::vec3 normal{ 0.0f };
-};
-
-/** @brief Class that owns it's imported model geometry and OpenGL mesh buffers. */
+/** @brief Owns imported model geometry, skeletal animation data, and OpenGL buffers. */
 class Model
 {
 public:
@@ -36,8 +30,16 @@ public:
 
 	/** @brief Gets the number of loaded vertices. */
 	std::size_t GetVertexCount() const;
+
 	/** @brief Gets the number of indices used to draw the loaded geometry. */
 	std::size_t GetIndexCount() const;
+
+	/** @brief Reports whether the model has a skeletal bone palette. */
+	bool HasBones() const;
+
+	/** @brief Builds the model-space bone transforms for an animation pose. */
+	std::vector<glm::mat4> BuildBonePalette(const std::string& clipName, float timeSeconds, bool looping) const;
+
 	/** @brief Binds the model's vertex array for drawing. */
 	void Bind() const;
 
@@ -46,6 +48,11 @@ private:
 
 	std::vector<Vertex> vertices;
 	std::vector<GLuint> indices;
+	std::unordered_map<std::string, BoneInfo> bones;
+	std::vector<std::string> boneNamesById;
+	std::unordered_map<std::string, AnimationClip> clips;
+	NodeData rootNode;
+	glm::mat4 inverseRoot{ 1.0f };
 
 	GLuint vao = 0;
 	GLuint vbo = 0;
@@ -53,6 +60,10 @@ private:
 
 	/** @brief Imports geometry from the model file at the supplied path. */
 	void LoadModel(const std::string& path);
+
+	/** @brief Imports validated animation clips from the model's animations folder. */
+	void LoadAnimationFiles(const std::filesystem::path& modelPath);
+
 	/** @brief Uploads the imported geometry into OpenGL buffers. */
 	void SetupMesh();
 };

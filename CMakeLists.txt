@@ -183,6 +183,7 @@ add_executable(SCOOT-Engine
 
  "src/Managers/Render/Model/Model.h"
  "src/Managers/Render/Model/Model.cpp"
+ "src/Managers/Render/Model/AnimationHelper.h"
 
  "src/Managers/Render/Texture/Texture.h"
  "src/Managers/Render/Texture/Texture.cpp"
@@ -239,6 +240,9 @@ add_executable(SCOOT-Engine
  
  "src/Object/CustomObjects/BouncyBallTest/BouncyBallTest.h"
  "src/Object/CustomObjects/BouncyBallTest/BouncyBallTest.cpp"
+
+ "src/Object/CustomObjects/AnimationTest/AnimationTest.h"
+ "src/Object/CustomObjects/AnimationTest/AnimationTest.cpp"
 )
 
 target_compile_definitions(SCOOT-Engine PRIVATE GLM_ENABLE_EXPERIMENTAL)

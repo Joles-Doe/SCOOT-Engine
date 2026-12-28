@@ -42,7 +42,7 @@ RenderManager::~RenderManager()
 
 }
 
-void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& objects)
+void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& objects, float deltaTime)
 {
 	// Clear Buffers
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -50,6 +50,17 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 
 	// Calculate Viewports in case of resize
 	CalculateViewports();
+
+	// Advance each instance once so the color and shadow passes use the same pose.
+	for (const auto& obj : objects)
+	{
+		if (!obj) continue;
+		auto* renderer = obj->TryGetComponent<Renderer>();
+		if (renderer && renderer->isActive && !renderer->animationClip.empty())
+		{
+			renderer->animationTimeSeconds += deltaTime * renderer->playbackSpeed;
+		}
+	}
 
 	// Camera related transforms
 	glm::vec3 cameraPos;
@@ -102,6 +113,7 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 
 			// Activate shader 
 			glUseProgram(shader->ID());
+			SetSkinningUniforms(*shader, *model, objectRenderComponent);
 			
 			if (renderer->affectedByLighting)
 			{
@@ -454,6 +466,7 @@ void RenderManager::DrawDepthCasters(const std::vector<std::shared_ptr<Object>>&
 
 		model->Bind();
 		depthShader.SetUniform("uModel", MakeModelMatrix(*transform));
+		SetSkinningUniforms(depthShader, *model, *renderer);
 
 		glDrawElements(
 			GL_TRIANGLES,
@@ -463,5 +476,27 @@ void RenderManager::DrawDepthCasters(const std::vector<std::shared_ptr<Object>>&
 		);
 
 		glBindVertexArray(0);
+	}
+}
+
+void RenderManager::SetSkinningUniforms(
+	Shader& shader,
+	const Model& model,
+	const Renderer& renderer
+) const
+{
+	const bool hasBones = model.HasBones();
+	shader.SetUniform("uHasBones", hasBones ? 1 : 0);
+	if (!hasBones) return;
+
+	const std::vector<glm::mat4> palette = model.BuildBonePalette(
+		renderer.animationClip,
+		renderer.animationTimeSeconds,
+		renderer.looping
+	);
+
+	for (std::size_t i = 0; i < palette.size(); ++i)
+	{
+		shader.SetUniform("uBones[" + std::to_string(i) + "]", palette[i]);
 	}
 }
