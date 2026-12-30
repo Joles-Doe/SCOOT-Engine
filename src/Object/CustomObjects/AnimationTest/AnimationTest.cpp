@@ -15,5 +15,10 @@ void AnimationTest::Start()
 
 void AnimationTest::Update()
 {
-	if (in->KeyDown(SDL_SCANCODE_SPACE)) rn->animationClip = "dancing";
+	if (in->KeyDown(SDL_SCANCODE_SPACE)) 
+	{
+		rn->animationClip = "dancing"; 
+		rn->animationTimeSeconds = 0.0f;
+	}
+	if (in->KeyDown(SDL_SCANCODE_V)) rn->animationClip = "idle";
 }

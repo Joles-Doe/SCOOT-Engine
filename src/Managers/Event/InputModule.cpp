@@ -22,19 +22,19 @@ bool InputModule::KeyPressed(SDL_Scancode key) const
 
 bool InputModule::MouseDown(Uint8 button) const
 {
-    return (currentMouseButtons & SDL_BUTTON(button)) != 0;
+    return mouseConsumed ? false : (currentMouseButtons & SDL_BUTTON(button)) != 0;
 }
 
 bool InputModule::MousePressed(Uint8 button) const
 {
     Uint32 buttonMask = SDL_BUTTON(button);
-    return (currentMouseButtons & buttonMask) != 0 && (previousMouseButtons & buttonMask) == 0;
+    return mouseConsumed ? false : (currentMouseButtons & buttonMask) != 0 && (previousMouseButtons & buttonMask) == 0;
 }
 
 bool InputModule::MouseReleased(Uint8 button) const
 {
     Uint32 buttonMask = SDL_BUTTON(button);
-    return (currentMouseButtons & buttonMask) == 0 && (previousMouseButtons & buttonMask) != 0;
+    return mouseConsumed ? false : (currentMouseButtons & buttonMask) == 0 && (previousMouseButtons & buttonMask) != 0;
 }
 
 glm::ivec2 InputModule::MousePosition() const
@@ -44,5 +44,20 @@ glm::ivec2 InputModule::MousePosition() const
 
 glm::ivec2 InputModule::MouseDelta() const
 {
-    return mouseDelta;
+    return mouseConsumed ? glm::ivec2(0, 0) : mouseDelta;
+}
+
+bool InputModule::MouseConsumed() const
+{
+	return mouseConsumed;
+}
+
+void InputModule::SetMouseConsumed(bool consumed)
+{
+	mouseConsumed = consumed;
+}
+
+void InputModule::ResetMouseConsumption()
+{
+	mouseConsumed = false;
 }

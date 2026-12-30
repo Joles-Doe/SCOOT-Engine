@@ -213,24 +213,20 @@ add_executable(SCOOT-Engine
  "src/Object/Object.cpp"
 
  "src/Object/Components/Base/Component.h"
-
  "src/Object/Components/Renderer/Renderer.h"
-
  "src/Object/Components/Transform/Transform.h"
-
  "src/Object/Components/Collider/Collider.h"
-
  "src/Object/Components/Time/Time.h"
-
  "src/Object/Components/Input/Input.h"
-
  "src/Object/Components/Light/Light.h"
-
  "src/Object/Components/Camera/Camera.h"
-
  "src/Object/Components/Rigidbody/Rigidbody.h"
+ "src/Object/Components/UI/UIInteractable.h"
 
  "src/Settings/Global/GlobalLighting/GlobalLighting.h"
+
+ "src/Managers/HUD/HUDManager.h"
+ "src/Managers/HUD/HUDManager.cpp"
 
  "src/Scene/CustomScenes/TestScene/TestScene.h"
  "src/Scene/CustomScenes/TestScene/TestScene.cpp"

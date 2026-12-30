@@ -16,7 +16,7 @@ Core::Core()
 
 	physicsManager = std::make_unique<PhysicsManager>();
 
-	// HUD Manager
+	hudManager = std::make_unique<HUDManager>();
 	
 	// Audio Manager
 }
@@ -37,6 +37,8 @@ void Core::Update()
 		quit = true;
 	}
 
+	hudManager->ProcessInput(sceneManager->GetObjects(), *eventManager->GetInputModule());
+
 	sceneManager->UpdateObjects();
 
 	timeManager->ProcessAccumulator();
@@ -49,6 +51,7 @@ void Core::Update()
 	}
 
 	renderManager->DrawObjects(sceneManager->GetObjects(), timeManager->GetTimeModule()->DeltaTime());
+	renderManager->DrawObjects2D(sceneManager->GetObjects());
 
 	ImGui_ImplOpenGL3_NewFrame();
 	ImGui_ImplSDL2_NewFrame();

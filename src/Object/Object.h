@@ -14,6 +14,7 @@
 #include "Object/Components/Transform/Transform.h"
 #include "Object/Components/Renderer/Renderer.h"
 #include "Object/Components/Input/Input.h"
+#include "Object/Components/UI/UIInteractable.h"
 #include "Object/Components/Time/Time.h"
 #include "Object/Components/Rigidbody/Rigidbody.h"
 

@@ -36,6 +36,16 @@ public:
 
 	/** @brief Gets the relative mouse movement from the latest poll. */
 	glm::ivec2 MouseDelta() const;
+
+	/** @brief Reports whether mouse input is consumed for gameplay this frame. */
+	bool MouseConsumed() const;
+
+	/** @brief Sets whether mouse input is consumed for gameplay this frame. */
+	void SetMouseConsumed(bool consumed);
+
+	/** @brief Clears mouse consumption before routing the next frame's input. */
+	void ResetMouseConsumption();
+
 private:
 	Uint8 previousKeyboardState[SDL_NUM_SCANCODES]{ 0 };
 	Uint8 currentKeyboardState[SDL_NUM_SCANCODES]{ 0 };
@@ -43,6 +53,7 @@ private:
 	Uint32 currentMouseButtons{ 0 };
 	glm::ivec2 mousePosition{ 0, 0 };
 	glm::ivec2 mouseDelta{ 0, 0 };
+	bool mouseConsumed{ false };
 
 	friend class EventManager;
 };

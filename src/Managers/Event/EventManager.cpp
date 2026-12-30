@@ -12,6 +12,8 @@ EventManager::~EventManager()
 
 PollResponse EventManager::PollEvents()
 {
+	inputModule->ResetMouseConsumption();
+
     std::memcpy(inputModule->previousKeyboardState, inputModule->currentKeyboardState, sizeof(inputModule->currentKeyboardState));
     
     inputModule->previousMouseButtons = inputModule->currentMouseButtons;

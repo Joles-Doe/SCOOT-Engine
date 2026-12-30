@@ -43,6 +43,8 @@ public:
 
 	/** @brief Advances animation playback and renders eligible scene objects. */
 	void DrawObjects(const std::vector<std::shared_ptr<Object>>& objects, float deltaTime);
+	/** @brief Renders eligible 2d objects. */
+	void DrawObjects2D(const std::vector<std::shared_ptr<Object>>& objects);
 private:
 	std::weak_ptr<Window> engineWindow;
 	std::weak_ptr<CameraManager> cameraManager;
@@ -64,8 +66,17 @@ private:
 
 	static constexpr int ShadowMapSize = 2048;
 
+	GLuint quad2DVAO{};
+	GLuint quad2DVBO{};
+	GLuint quad2DEBO{};
+
+	/** @brief Creates a static quad to be re-used when drawing 2d elements. */
+	void InitializeHUDQuad();
+
 	/** @brief Builds a model matrix from an object's transform component. */
 	glm::mat4 MakeModelMatrix(const Transform& transform);
+	/** @brief Builds a model matrix from an object's 2D transform component. */
+	glm::mat4 MakeModelMatrix(const Transform2D& transform, glm::vec2 localSize);
 
 	/** @brief Recomputes the viewport dimensions after a window resize. */
 	void CalculateViewports();

@@ -35,11 +35,14 @@ RenderManager::RenderManager(std::weak_ptr<Window> window, std::weak_ptr<CameraM
 	glEnable(GL_DEPTH_TEST);
 	glDisable(GL_BLEND);
 
+	InitializeHUDQuad();
 }
 
 RenderManager::~RenderManager()
 {
-
+	if (quad2DEBO) glDeleteBuffers(1, &quad2DEBO);
+	if (quad2DVBO) glDeleteBuffers(1, &quad2DVBO);
+	if (quad2DVAO) glDeleteVertexArrays(1, &quad2DVAO);
 }
 
 void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& objects, float deltaTime)
@@ -51,7 +54,7 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 	// Calculate Viewports in case of resize
 	CalculateViewports();
 
-	// Advance each instance once so the color and shadow passes use the same pose.
+	// Advance each instance once so the color and shadow passes use the same pose
 	for (const auto& obj : objects)
 	{
 		if (!obj) continue;
@@ -219,7 +222,71 @@ void RenderManager::DrawObjects(const std::vector<std::shared_ptr<Object>>& obje
 	}
 }
 
+void RenderManager::DrawObjects2D(const std::vector<std::shared_ptr<Object>>& objects)
+{
+	Shader* shader = shaderStore->Get<Shader>("hud");
 
+	std::vector<std::pair<Renderer2D*, Transform2D*>> sortedDrawList;
+	sortedDrawList.reserve(objects.size());
+
+	for (const auto& object : objects)
+	{
+		if (!object) continue;
+
+		auto* renderer = object->TryGetComponent<Renderer2D>();
+		auto* transform = object->TryGetComponent<Transform2D>();
+
+		if (!renderer || !renderer->isActive || !transform || !transform->isActive) continue;
+
+		sortedDrawList.emplace_back(renderer, transform);
+	}
+
+	// using stable sort to attempt to preserve original order; will switch to regular sort if memory becomes an issue
+	std::stable_sort(
+		sortedDrawList.begin(),
+		sortedDrawList.end(),
+		[](const auto& left, const auto& right)
+		{
+			return left.first->drawOrder < right.first->drawOrder;
+		});
+
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_CULL_FACE);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	glUseProgram(shader->ID());
+	glActiveTexture(GL_TEXTURE0);
+	shader->SetUniform("uTexture", 0);
+	shader->SetUniform("uOrthographicProjection", *uniformStore->Get<glm::mat4>("uOrthographicProjection"));
+
+	glBindVertexArray(quad2DVAO);
+
+	for (const auto& [renderer, transform] : sortedDrawList)
+	{
+		Texture* texture = textureStore->Get<Texture>(renderer->textureName);
+		if (!texture)
+		{
+			textureStore->Set(renderer->textureName, Texture(renderer->textureName));
+			texture = textureStore->Get<Texture>(renderer->textureName);
+		}
+		texture->Bind();
+
+		shader->SetUniform("uModel", MakeModelMatrix(*transform, renderer->localSize));
+		shader->SetUniform("uBaseColor", renderer->baseColor);
+		shader->SetUniform("uUvRect", renderer->uvRect);
+
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
+	}
+
+	glBindVertexArray(0);
+	glBindTexture(GL_TEXTURE_2D, 0);
+	glUseProgram(0);
+
+	glDisable(GL_BLEND);
+	glEnable(GL_CULL_FACE);
+	glEnable(GL_DEPTH_TEST);
+}
 
 std::shared_ptr<ShaderStore> RenderManager::CompileShaders()
 {
@@ -302,6 +369,57 @@ std::vector<const LightData*> RenderManager::GetLightsForObject(const std::vecto
 	return selectedLights;
 }
 
+void RenderManager::InitializeHUDQuad()
+{
+	const float quadVertices[] = {
+	-0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
+	 0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
+	 0.5f,  0.5f, 0.0f, 1.0f, 1.0f,
+	-0.5f,  0.5f, 0.0f, 0.0f, 1.0f
+	};
+
+	const unsigned int quadIndices[] = {
+		0, 1, 2,
+		2, 3, 0
+	};
+
+	glGenVertexArrays(1, &quad2DVAO);
+	glGenBuffers(1, &quad2DVBO);
+	glGenBuffers(1, &quad2DEBO);
+
+	glBindVertexArray(quad2DVAO);
+
+	glBindBuffer(GL_ARRAY_BUFFER, quad2DVBO);
+	glBufferData(
+		GL_ARRAY_BUFFER,
+		sizeof(quadVertices),
+		quadVertices,
+		GL_STATIC_DRAW
+	);
+
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, quad2DEBO);
+	glBufferData(
+		GL_ELEMENT_ARRAY_BUFFER,
+		sizeof(quadIndices),
+		quadIndices,
+		GL_STATIC_DRAW
+	);
+
+	glVertexAttribPointer(
+		0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
+		reinterpret_cast<void*>(0)
+	);
+	glEnableVertexAttribArray(0);
+
+	glVertexAttribPointer(
+		1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
+		reinterpret_cast<void*>(3 * sizeof(float))
+	);
+	glEnableVertexAttribArray(1);
+
+	glBindVertexArray(0);
+}
+
 glm::mat4 RenderManager::MakeModelMatrix(const Transform& transform)
 {
 	glm::mat4 model{ 1.0f };
@@ -310,6 +428,15 @@ glm::mat4 RenderManager::MakeModelMatrix(const Transform& transform)
 	model = glm::rotate(model, glm::radians(transform.rotation.y), { 0, 1, 0 });
 	model = glm::rotate(model, glm::radians(transform.rotation.z), { 0, 0, 1 });
 	model = glm::scale(model, transform.scale);
+	return model;
+}
+
+glm::mat4 RenderManager::MakeModelMatrix(const Transform2D& transform, glm::vec2 localSize)
+{
+	glm::mat4 model{ 1.0f };
+	model = glm::translate(model, glm::vec3(transform.position, 0.0f));
+	model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
+	model = glm::scale(model, glm::vec3(localSize * transform.scale, 1.0f));
 	return model;
 }
 

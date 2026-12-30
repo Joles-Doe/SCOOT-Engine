@@ -88,4 +88,25 @@ void TestScene::Start()
 	anim->AddComponent<Time>(time);
 	objectList.push_back(anim);
 	anim->Start();
+
+	auto hud = std::make_shared<Object>();
+	std::weak_ptr<Object> weakHud = hud;
+	hud->AddComponent<Transform2D>().position = glm::vec2(300.0f, 300.0f);
+	hud->AddComponent<Renderer2D>("fallguy", glm::vec2(400.0f, 400.0f));
+	hud->TryGetComponent<Renderer2D>()->baseColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+	// lord forgive my messy code skills
+	hud->AddComponent<UIInteractable>().onHover = [weakHud]()
+		{
+			if (auto object = weakHud.lock())
+			{
+				if (auto* renderer = object->TryGetComponent<Renderer2D>())
+				{
+					renderer->baseColor = glm::vec4(0.0f, 1.0f, 0.0f, 1.0f);
+				}
+			}
+		};
+	objectList.push_back(hud);
+	hud->Start();
+
+
 }
