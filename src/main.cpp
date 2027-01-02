@@ -24,7 +24,8 @@ int main(int argc, char* argv[])
 
 
 /*
-- Audio
+
+- Scene communicator (to tell current scene to create an object and add it to the list)
 
 - Additional efficiency enhancements
 - - Frustum Culling / Culling what the camera can't see

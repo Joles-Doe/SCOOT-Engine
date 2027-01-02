@@ -24,7 +24,7 @@ class SceneManager
 {
 public:
 	/** @brief Creates the built-in scene factories and loads the initial scene. */
-	SceneManager(std::weak_ptr<CameraManager> cameraManager, std::shared_ptr<TimeModule> timeModule, std::shared_ptr<InputModule> inputModule);
+	SceneManager(std::weak_ptr<CameraManager> cameraManager, std::shared_ptr<TimeModule> timeModule, std::shared_ptr<InputModule> inputModule, std::shared_ptr<AudioModule> audioModule);
 
 	/** @brief Replaces the active scene with the scene identified by id. */
 	void Load(SceneID id);

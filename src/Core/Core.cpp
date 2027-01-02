@@ -12,13 +12,13 @@ Core::Core()
 
 	renderManager = std::make_unique<RenderManager>(sdlWindow, std::weak_ptr<CameraManager>{cameraManager});
 
-	sceneManager = std::make_shared<SceneManager>(std::weak_ptr<CameraManager>{cameraManager}, timeManager->GetTimeModule(), eventManager->GetInputModule());
+	audioManager = std::make_unique<AudioManager>();
+
+	sceneManager = std::make_shared<SceneManager>(std::weak_ptr<CameraManager>{cameraManager}, timeManager->GetTimeModule(), eventManager->GetInputModule(), audioManager->GetAudioModule());
 
 	physicsManager = std::make_unique<PhysicsManager>();
 
 	hudManager = std::make_unique<HUDManager>();
-	
-	// Audio Manager
 }
 
 Core::~Core()
@@ -49,6 +49,8 @@ void Core::Update()
 		physicsManager->ResolveCollisions(sceneManager->GetObjects());
 		timeManager->SubtractAccumulator();
 	}
+
+	audioManager->UpdateAudio();
 
 	renderManager->DrawObjects(sceneManager->GetObjects(), timeManager->GetTimeModule()->DeltaTime());
 	renderManager->DrawObjects2D(sceneManager->GetObjects());

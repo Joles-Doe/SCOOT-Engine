@@ -94,6 +94,7 @@ void TestScene::Start()
 	hud->AddComponent<Transform2D>().position = glm::vec2(300.0f, 300.0f);
 	hud->AddComponent<Renderer2D>("fallguy", glm::vec2(400.0f, 400.0f));
 	hud->TryGetComponent<Renderer2D>()->baseColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+	hud->AddComponent<Audio>(audio, "chunkTest");
 	// lord forgive my messy code skills
 	hud->AddComponent<UIInteractable>().onHover = [weakHud]()
 		{
@@ -105,8 +106,23 @@ void TestScene::Start()
 				}
 			}
 		};
+	hud->TryGetComponent<UIInteractable>()->onClick = [weakHud]()
+		{
+			if (auto object = weakHud.lock())
+			{
+				if (auto* audio = object->TryGetComponent<Audio>())
+				{
+					audio->Play();
+				}
+			}
+		};
 	objectList.push_back(hud);
 	hud->Start();
 
+	auto musicTest = std::make_shared<Object>();
+	musicTest->AddComponent<Transform>();
+	musicTest->AddComponent<Audio>(audio, "musicTest", false).Play(true);
+	objectList.push_back(musicTest);
+	musicTest->Start();
 
 }

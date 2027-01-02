@@ -4,11 +4,12 @@
 
 SceneManager::SceneManager(std::weak_ptr<CameraManager> cameraManager, 
 	std::shared_ptr<TimeModule> timeModule,
-	std::shared_ptr<InputModule> inputModule)
+	std::shared_ptr<InputModule> inputModule, 
+	std::shared_ptr<AudioModule> audioModule)
 {
 	// Register all of the scenes
-	Register(SceneID::DEFAULT, [cameraManager, timeModule, inputModule] {
-		return std::make_unique<TestScene>(cameraManager, timeModule, inputModule);
+	Register(SceneID::DEFAULT, [cameraManager, timeModule, inputModule, audioModule] {
+		return std::make_unique<TestScene>(cameraManager, timeModule, inputModule, audioModule);
 		});
 
 	Load(SceneID::DEFAULT);

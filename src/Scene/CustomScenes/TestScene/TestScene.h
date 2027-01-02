@@ -11,6 +11,7 @@
 #include "Object/Components/Light/Light.h"
 #include "Object/Components/Collider/Collider.h"
 #include "Object/Components/Rigidbody/Rigidbody.h"
+#include "Object/Components/Audio/Audio.h"
 
 /** @brief Builds a small scene for visually inspecting engine rendering. */
 class TestScene : public Scene

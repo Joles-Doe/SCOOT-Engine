@@ -32,6 +32,36 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(SDL2)
 
 # --------------------------------------------------
+# SDL2_mixer
+# --------------------------------------------------
+
+set(BUILD_SHARED_LIBS OFF)
+set(SDL2MIXER_VENDORED OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_SAMPLES OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_CMD OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_FLAC OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_GME OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_MOD OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_MP3 ON CACHE BOOL "" FORCE)
+set(SDL2MIXER_MP3_MINIMP3 ON CACHE BOOL "" FORCE)
+set(SDL2MIXER_MP3_MPG123 OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_MIDI OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_OPUS OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_VORBIS STB CACHE STRING "" FORCE)
+set(SDL2MIXER_WAVE ON CACHE BOOL "" FORCE)
+set(SDL2MIXER_WAVPACK OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    SDL2_mixer
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git
+    GIT_TAG release-2.8.2
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(SDL2_mixer)
+unset(BUILD_SHARED_LIBS)
+
+# --------------------------------------------------
 # GLEW
 # --------------------------------------------------
 
@@ -158,7 +188,7 @@ add_executable(SCOOT-Engine
 
  "src/Window/Window.h" 
  "src/Window/Window.cpp"
- 
+
  "src/Managers/Time/TimeManager.h" 
  "src/Managers/Time/TimeManager.cpp"
  "src/Managers/Time/TimeModule.h" 
@@ -222,11 +252,25 @@ add_executable(SCOOT-Engine
  "src/Object/Components/Camera/Camera.h"
  "src/Object/Components/Rigidbody/Rigidbody.h"
  "src/Object/Components/UI/UIInteractable.h"
+ "src/Object/Components/Audio/Audio.h"
 
  "src/Settings/Global/GlobalLighting/GlobalLighting.h"
 
  "src/Managers/HUD/HUDManager.h"
  "src/Managers/HUD/HUDManager.cpp"
+
+ "src/Managers/Audio/AudioManager.h"
+ "src/Managers/Audio/AudioManager.cpp"
+ "src/Managers/Audio/AudioModule.h"
+ "src/Managers/Audio/AudioModule.cpp"
+
+ "src/Managers/Audio/Commands/AudioCommands.h"
+
+ "src/Managers/Audio/AudioClip/AudioClip.h"
+ "src/Managers/Audio/AudioClip/AudioClip.cpp"
+
+ "src/Settings/Global/GlobalSound/GlobalSound.h"
+
 
  "src/Scene/CustomScenes/TestScene/TestScene.h"
  "src/Scene/CustomScenes/TestScene/TestScene.cpp"
@@ -341,6 +385,7 @@ target_include_directories(SCOOT-Engine PRIVATE
 target_link_libraries(SCOOT-Engine PRIVATE
     SDL2::SDL2main
     SDL2::SDL2
+    SDL2_mixer::SDL2_mixer-static
     GLEW::GLEW
     OpenGL::GL
     glm::glm
